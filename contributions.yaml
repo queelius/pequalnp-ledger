@@ -58,10 +58,15 @@ steps:
   - step: L-meta-76306
     kind: refute
     statement: "6x6 table 21231567179: no fan-in-2 AND/OR circuit of <= 14 gates"
-    outcome: open
+    outcome: handed_back
+    reason: missing_lemma
     points: 49
-    tools: [tools/enc.py, tools/dec.py, tools/run.sh]
-    method: "SAT exact synthesis on cn19 to find the true minimum first (16 gates: SAT)"
+    note: notes/L-meta-76306.md
+    tools: [tools/enc.py, tools/enc2.py, tools/dec.py, tools/run.sh, tools/run-pruned.sh]
+    method: >-
+      SAT exact synthesis on cn19: verified 15-gate circuit; no 14-gate circuit found
+      (80 min plain, 29 min pruned, 16-seed sweep). Likely true; needs a lemma beyond
+      Pruning.induced (excess 4 over 11 lines).
     date: 2026-11-29
 
 # Reusable methods worth spinning off (candidates for a paper, package or Zenodo deposit):
