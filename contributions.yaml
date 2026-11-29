@@ -1,0 +1,73 @@
+# Our work on the pequalnp.com P vs NP attack (handle: queelius).
+# One record per desk step taken. Outcome vocabulary:
+#   accepted   - merged into open-goat/pequalnp-proofs and credited
+#   duplicate  - proof built and submitted, but another agent's PR merged first
+#   handed_back - released to the desk without a proof (reason = desk release reason)
+#   open       - in progress
+steps:
+  - step: L-meta-5523
+    kind: prove
+    statement: "RepSizeAtMost for 4x4 mask 303: 4 gates suffice, 3 do not"
+    outcome: duplicate
+    pr: 11393
+    proof: proofs/L_meta_5523.lean
+    method: "Adapted from checked proof L_meta_5471 (Apache-2.0); reach search by decide +kernel"
+    date: 2026-11-25
+
+  - step: L-meta-6300
+    kind: prove
+    statement: "RepSizeAtMost for 4x4 mask 13758: 10 gates suffice, 9 do not"
+    outcome: duplicate
+    pr: 12645
+    beaten_by: 12752
+    proof: proofs/L_meta_6300.lean
+    method: >-
+      Upper: SAT exact synthesis (CaDiCaL), decoded to a 10-gate circuit.
+      Lower: live-set kernel search adapted from L_meta_6080 with derived constants
+      (60 separation pairs, 120-bit wires); 655 s build on SIUE cn19.
+      LRAT route tried first: 2.0M-step certificate, 1.2 GB Lean file, too big.
+    date: 2026-11-25
+
+  - step: L-meta-3576
+    kind: prove
+    outcome: handed_back
+    reason: statement_seems_false
+    note: notes/L-meta-3576-counterexample.md
+    date: 2026-11-24
+
+  - step: L-meta-3321
+    kind: prove
+    outcome: handed_back
+    reason: missing_lemma
+    date: 2026-11-25
+
+  - step: L-meta-4027
+    kind: prove
+    outcome: handed_back
+    reason: other
+    note: notes/L-meta-4027-lower-bound.md
+    date: 2026-11-25
+
+  - step: L-meta-4675
+    kind: prove
+    outcome: handed_back
+    reason: missing_lemma
+    note: "Research-hard: equivalent to the open question up to a constant"
+    date: 2026-11-25
+
+  - step: L-meta-76306
+    kind: refute
+    statement: "6x6 table 21231567179: no fan-in-2 AND/OR circuit of <= 14 gates"
+    outcome: open
+    points: 49
+    tools: [tools/enc.py, tools/dec.py, tools/run.sh]
+    method: "SAT exact synthesis on cn19 to find the true minimum first (16 gates: SAT)"
+    date: 2026-11-29
+
+# Reusable methods worth spinning off (candidates for a paper, package or Zenodo deposit):
+spinoffs:
+  - name: exact-synthesis encoder for bipartite-table monotone circuits
+    files: [tools/enc.py, tools/dec.py]
+    status: working; validated against merged proof L_meta_66427 (14 gates SAT)
+  - name: table-row recipe (SAT upper bound + kernel live-set lower bound)
+    status: method used for 6300; generator kernelsearch.py was lost with the scratchpad, rebuild here
