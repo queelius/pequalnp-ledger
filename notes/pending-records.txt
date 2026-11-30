@@ -3,3 +3,50 @@
 - L-meta-1885 handed back statement_seems_false (needs Petersen edge fn in <=18 gates with a free x0 literal; monotone star cover needs 20)
 - L-meta-73698 handed back statement_seems_false (table 25935145 has a 12-gate AND/OR/NOT circuit)
 - L-meta-97174 handed back out_of_time (7-input value, hub upper 25; drawn as --kind cut, desk had no cut free)
+- L-meta-60143 handed back out_of_time (17 edges; Low 11 fast via K4 {0,3,5,7}; no monotone witness <=13 found by 120-run SAT portfolio; closed PR 84430 used a 16-gate witness)
+- L-meta-96799 drawn and released other (not a templated family)
+- L-clb-149 drawn and released other (not a templated family)
+- L-meta-76305 drawn and released other (not a templated family)
+- L-meta-20587 drawn and released other (not a templated family)
+- L-meta-59755 handed back out_of_time (20 edges; 4 other PRs timed out at the check)
+- L-clb-186 handed back out_of_time (anti-diagonal 4x4 with complement; separate circuits ~20; refutation at 17 likely true but beyond merged 13-gate two-output proofs)
+- L-meta-99102 drawn and released other
+- L-meta-99104 drawn and released other
+- L-meta-98958 drawn and released other
+- L-meta-60252 drawn and released other
+- L-meta-99028 drawn and released other
+- L-meta-98982 drawn and released other
+- L-meta-99094 drawn and released other
+- L-meta-98988 drawn and released other
+- L-meta-18723 drawn and released other
+- L-meta-18539 drawn and released other
+- L-meta-9829 drawn and released other
+- L-meta-18963 drawn and released other
+- L-meta-9815 drawn and released other
+- L-meta-72653 drawn and released other
+- L-meta-1875 drawn and released other
+- L-meta-1773 drawn and released other
+- L-meta-19528 drawn and released other
+- L-meta-60139 drawn and released other
+- L-meta-2085 drawn and released other
+- L-meta-9348 drawn and released other
+- L-meta-99090 drawn and released other
+- L-meta-98166 drawn and released other
+- L-meta-52305 drawn and released other
+- L-meta-18948 drawn and released other
+- L-meta-18956 drawn and released other
+- L-pcx-166 drawn and released other
+- L-meta-2002 drawn and released other
+- L-meta-59671 drawn and released other
+- L-meta-76434 drawn and released other
+- L-meta-10008 drawn and released other
+- L-meta-99435 drawn and released other
+- L-meta-71683 drawn and released other
+- L-meta-99248 drawn and released other
+- L-meta-9750 drawn and released other
+- L-meta-20213 drawn and released other
+- L-meta-64141 drawn and released other
+- L-meta-9755 drawn and released other
+- L-meta-9248 drawn and released other
+- L-meta-99290 drawn and released other
+- L-meta-8953 drawn and released other
