@@ -328,7 +328,44 @@ def from_model(skeleton, name, mapfile, modelfile):
     return emit(skeleton, name, {"n": sh["n"], "gates": gates, "outputs": outputs})
 
 
+def problem(sh):
+    """(n, tables, S, use_not, rows) for a parsed shape."""
+    if sh["kind"] == "side":
+        k = sh["side"]
+        return 2 * k, [side_table(k, sh["M"])], sh["S"], sh["not"], side_rows(k)
+    if sh["kind"] == "clb":
+        k = sh["side"]
+        t = side_table(k, sh["M"])
+        return 2 * k, [t, [1 - b for b in t]], sh["S"], False, side_rows(k)
+    return sh["n"], sh["tables"], sh["S"], True, None
+
+
+def write_cnfs(skeleton, name, outdir):
+    """DIMACS variants (prune x sym) with decode maps, for an external solver portfolio."""
+    import os
+    _, stmt = statement(skeleton, name)
+    n, tables, S, use_not, rows = problem(parse(stmt))
+    os.makedirs(outdir, exist_ok=True)
+    names = []
+    for pr in (0, 1):
+        for sy in (0, 1):
+            cls, sel, outs = build(n, tables, S, use_not=use_not, prune=bool(pr), rows=rows, sym=bool(sy))
+            nv = max(abs(l) for c in cls for l in c)
+            v = f"p{pr}s{sy}"
+            with open(os.path.join(outdir, v + ".cnf"), "w") as f:
+                f.write(f"p cnf {nv} {len(cls)}\n")
+                f.writelines(" ".join(map(str, c)) + " 0\n" for c in cls)
+            json.dump({"sel": [{f"{o},{a},{b}": x for (o, a, b), x in ch.items()} for ch in sel],
+                       "outs": [{str(w): x for w, x in o.items()} for o in outs]},
+                      open(os.path.join(outdir, v + ".map.json"), "w"))
+            names.append(v)
+    print(" ".join(names))
+
+
 def main():
+    if sys.argv[1] == "--cnf":
+        write_cnfs(*sys.argv[2:5])
+        return
     if sys.argv[1] == "--from-model":
         sys.stdout.write(from_model(*sys.argv[2:6]))
         return
