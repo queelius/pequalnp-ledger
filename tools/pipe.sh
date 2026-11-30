@@ -48,7 +48,7 @@ timeout 1500 \$UV run --quiet --with python-sat python cofgen.py emit L_meta_916
 echo "rc=\$?"; tail -3 err.txt; echo finished
 EOF
   chmod +x $b/run.sh
-  local job; job=$(cd $b && clab submit --project pequalnp --node $NODE --cpus 2 --ram 8 --est 28m --sync --json -- ./run.sh 2>/dev/null | python3 -c 'import json,sys;print(json.load(sys.stdin)["id"])') || return 1
+  local job; job=$(cd $b && clab submit --project pequalnp --node $NODE --cpus 8 --ram 16 --est 28m --sync --json -- ./run.sh 2>/dev/null | python3 -c 'import json,sys;print(json.load(sys.stdin)["id"])') || return 1
   log "  cofgen $job on $NODE"
   until clab logs $job 2>/dev/null | grep -q "^finished"; do sleep 20; st=$(clab status --json | python3 -c "import json,sys;print(next((j['status'] for j in json.load(sys.stdin)['jobs'] if j['id']=='$job'),'gone'))"); case $st in completed|failed|cancelled|gone) break;; esac; done
   clab logs $job 2>/dev/null | grep -q "^rc=0" || { log "  cofgen: $(clab logs $job 2>/dev/null | grep -v '^\[clab' | tail -2 | tr '\n' ' ')"; return 1; }
