@@ -53,3 +53,120 @@
 2026-11-30T11:03:08Z   cofgen j-c19b650a on cn19
 2026-11-30T11:03:09Z L-meta-90705 held: hot 0 18368756680265097344 (open rival PRs: 0)
 2026-11-30T11:03:09Z   cofgen j-8921d785 on an21
+2026-11-30T11:18:23Z   cofgen: no pin certifies the bound finished 
+2026-11-30T11:18:23Z L-meta-91392 released out_of_time
+2026-11-30T11:18:24Z   cofgen: no pin certifies the bound finished 
+2026-11-30T11:18:24Z L-meta-90705 released out_of_time
+2026-11-30T11:20:11Z L-clb-211 held: clb 15 1981 (open rival PRs: 1)
+2026-11-30T11:21:45Z   portfolio j-67f294d2 on cn19
+2026-11-30T11:23:56Z L-meta-42123 held: hot 0 18368752179172927624 (open rival PRs: 0)
+2026-11-30T11:23:56Z   cofgen j-40e4c069 on an21
+2026-11-30T11:39:11Z   cofgen: no pin certifies the bound finished 
+2026-11-30T11:39:11Z L-meta-42123 released out_of_time
+2026-11-30T11:46:50Z L-clb-211 released out_of_time
+2026-11-30T11:53:24Z L-meta-86657 held: hot 0 17215265353486616704 (open rival PRs: 0)
+2026-11-30T11:53:24Z   cofgen j-af76054b on an21
+2026-11-30T11:56:58Z L-meta-92985 held: hot 0 18368752316345016480 (open rival PRs: 1)
+2026-11-30T11:56:59Z   cofgen j-64bda57b on cn19
+2026-11-30T12:08:39Z   cofgen: no pin certifies the bound finished 
+2026-11-30T12:08:39Z L-meta-86657 released out_of_time
+2026-11-30T12:09:41Z L-clb-185 held: clb 17 4680 (open rival PRs: 1)
+2026-11-30T12:11:16Z   portfolio j-37d6e196 on an21
+2026-11-30T12:12:13Z   cofgen: no pin certifies the bound finished 
+2026-11-30T12:12:14Z L-meta-92985 released out_of_time
+2026-11-30T12:12:57Z L-meta-69859 held: side 9 8555618 (open rival PRs: 0)
+2026-11-30T12:14:29Z   portfolio j-a71ecb79 on cn19
+2026-11-30T12:36:22Z L-clb-185 released out_of_time
+2026-11-30T12:36:44Z L-meta-80316 held: side 14 22954967618 (open rival PRs: 0)
+2026-11-30T12:38:25Z   portfolio j-4ad98b48 on an21
+2026-11-30T12:39:36Z L-meta-69859 released out_of_time
+2026-11-30T12:43:41Z L-meta-80622 held: side 16 13009154740 (open rival PRs: 0)
+2026-11-30T12:45:24Z   portfolio j-df400633 on cn19
+2026-11-30T13:03:32Z L-meta-80316 released out_of_time
+2026-11-30T13:05:00Z L-meta-44835 held: hot 0 18369895636869875840 (open rival PRs: 0)
+2026-11-30T13:05:00Z   cofgen j-1ce8be60 on an21
+2026-11-30T13:10:29Z L-meta-80622 released out_of_time
+2026-11-30T13:10:51Z L-meta-96904 held: hot 0 18368752316342913152 (open rival PRs: 0)
+2026-11-30T13:10:51Z   cofgen j-9d38354e on cn19
+2026-11-30T13:20:16Z   cofgen: no pin certifies the bound finished 
+2026-11-30T13:20:16Z L-meta-44835 released out_of_time
+2026-11-30T13:26:06Z   cofgen: no pin certifies the bound finished 
+2026-11-30T13:26:07Z L-meta-96904 released out_of_time
+2026-11-30T13:27:49Z L-meta-90583 held: hot 0 18368754481210370048 (open rival PRs: 0)
+2026-11-30T13:27:49Z   cofgen j-e72ecdd4 on cn19
+2026-11-30T13:33:45Z L-meta-48507 held: hot 0 18368189229151873152 (open rival PRs: 0)
+2026-11-30T13:33:45Z   cofgen j-06539b49 on an21
+2026-11-30T13:43:13Z   cofgen: no pin certifies the bound finished 
+2026-11-30T13:43:13Z L-meta-90583 released out_of_time
+2026-11-30T13:47:06Z L-meta-86781 held: hot 0 17215265387845830784 (open rival PRs: 1)
+2026-11-30T13:47:06Z   cofgen j-59135b1b on cn19
+2026-11-30T13:48:52Z   cofgen: no pin certifies the bound finished 
+2026-11-30T13:48:53Z L-meta-48507 released out_of_time
+2026-11-30T13:52:40Z L-meta-89778 held: hot 0 16927034874188056704 (open rival PRs: 1)
+2026-11-30T13:52:40Z   cofgen j-e4cf1ad5 on an21
+2026-11-30T14:02:26Z   cofgen: no pin certifies the bound finished 
+2026-11-30T14:02:26Z L-meta-86781 released out_of_time
+2026-11-30T14:10:22Z   cofgen: no pin certifies the bound finished 
+2026-11-30T14:10:22Z L-meta-89778 released out_of_time
+2026-11-30T14:10:44Z L-clb-211 held: clb 15 1981 (open rival PRs: 0)
+2026-11-30T14:12:18Z   portfolio j-9e3cb890 on an21
+2026-11-30T14:13:05Z L-meta-92626 held: hot 0 18368752316343445632 (open rival PRs: 1)
+2026-11-30T14:13:06Z   cofgen j-746fb1b1 on cn19
+2026-11-30T14:28:21Z   cofgen: no pin certifies the bound finished 
+2026-11-30T14:28:21Z L-meta-92626 released out_of_time
+2026-11-30T14:34:59Z L-meta-48501 held: hot 0 18368189194592905344 (open rival PRs: 0)
+2026-11-30T14:34:59Z   cofgen j-8e4eac2c on cn19
+2026-11-30T14:37:44Z L-clb-211 released out_of_time
+2026-11-30T14:45:17Z L-meta-80900 held: side 15 1885488332 (open rival PRs: 0)
+2026-11-30T14:46:59Z   portfolio j-a8559d0a on an21
+2026-11-30T14:50:14Z   cofgen: no pin certifies the bound finished 
+2026-11-30T14:50:15Z L-meta-48501 released out_of_time
+2026-11-30T14:51:41Z L-meta-89846 held: hot 0 16927035011658981504 (open rival PRs: 1)
+2026-11-30T14:51:41Z   cofgen j-8f51fa04 on cn19
+2026-11-30T15:06:57Z   cofgen: no pin certifies the bound finished 
+2026-11-30T15:06:58Z L-meta-89846 released out_of_time
+2026-11-30T15:10:24Z L-meta-89778 held: hot 0 16927034874188056704 (open rival PRs: 1)
+2026-11-30T15:10:24Z   cofgen j-996f2723 on cn19
+2026-11-30T15:12:26Z L-meta-80900 released out_of_time
+2026-11-30T15:22:03Z L-meta-44835 held: hot 0 18369895636869875840 (open rival PRs: 0)
+2026-11-30T15:22:04Z   cofgen j-a8c675c2 on an21
+2026-11-30T15:27:42Z   cofgen: no pin certifies the bound finished 
+2026-11-30T15:27:42Z L-meta-89778 released out_of_time
+2026-11-30T15:35:45Z L-meta-76433 held: side 16 67951279370 (open rival PRs: 0)
+2026-11-30T15:37:19Z   cofgen: no pin certifies the bound finished 
+2026-11-30T15:37:20Z L-meta-44835 released out_of_time
+2026-11-30T15:37:28Z   portfolio j-077beacb on cn19
+2026-11-30T15:39:28Z L-meta-87063 held: hot 0 17215267586838153344 (open rival PRs: 0)
+2026-11-30T15:39:28Z   cofgen j-af171fdb on an21
+2026-11-30T15:54:43Z   cofgen: no pin certifies the bound finished 
+2026-11-30T15:54:43Z L-meta-87063 released out_of_time
+2026-11-30T16:00:02Z L-meta-69879 held: side 8 8622211 (open rival PRs: 0)
+2026-11-30T16:01:34Z   portfolio j-989fb583 on an21
+2026-11-30T16:02:54Z L-meta-76433 released out_of_time
+2026-11-30T16:03:37Z L-meta-92973 held: hot 0 18368752179170295936 (open rival PRs: 3)
+2026-11-30T16:03:37Z   cofgen j-b4c08853 on cn19
+2026-11-30T16:20:13Z   cofgen: no pin certifies the bound finished 
+2026-11-30T16:20:15Z L-meta-92973 released out_of_time
+2026-11-30T16:28:26Z L-meta-89778 held: hot 0 16927034874188056704 (open rival PRs: 1)
+2026-11-30T16:28:26Z   cofgen j-b1074e79 on cn19
+2026-11-30T16:45:43Z   cofgen: no pin certifies the bound finished 
+2026-11-30T16:45:44Z L-meta-89778 released out_of_time
+2026-11-30T16:49:37Z L-meta-70034 held: side 10 9705603 (open rival PRs: 0)
+2026-11-30T16:51:10Z   portfolio j-ad2599ef on cn19
+2026-11-30T17:16:37Z L-meta-70034 released out_of_time
+2026-11-30T17:17:43Z L-meta-48829 held: hot 0 18368189194559350912 (open rival PRs: 0)
+2026-11-30T17:17:44Z   cofgen j-317847ca on cn19
+2026-11-30T17:32:58Z   cofgen: no pin certifies the bound finished 
+2026-11-30T17:33:08Z L-meta-48829 released out_of_time
+2026-11-30T17:35:16Z L-meta-48502 held: hot 0 18368189228885534848 (open rival PRs: 0)
+2026-11-30T17:35:16Z   cofgen j-be906585 on cn19
+2026-11-30T17:50:31Z   cofgen: no pin certifies the bound finished 
+2026-11-30T17:50:31Z L-meta-48502 released out_of_time
+2026-11-30T18:18:44Z L-meta-73459 held: side 9 24618209 (open rival PRs: 0)
+2026-11-30T18:20:16Z   portfolio j-27b92630 on cn19
+2026-11-30T18:28:17Z L-meta-69879 released statement_seems_false
+2026-11-30T18:39:07Z L-meta-49225 held: hot 0 18368186892417540096 (open rival PRs: 0)
+2026-11-30T18:39:07Z   cofgen j-e5918ab8 on an21
+2026-11-30T18:45:21Z L-meta-73459 released out_of_time
+2026-11-30T19:00:28Z   cofgen: no pin certifies the bound finished 
+2026-11-30T19:00:28Z L-meta-49225 released out_of_time

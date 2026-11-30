@@ -1,0 +1,18 @@
+pequalnp ledger
+Copyright 2026 Alexander Richard Towell. Licensed under the Apache License, Version 2.0 (LICENSE).
+
+This repository includes or adapts files from open-goat/pequalnp-proofs
+(https://github.com/open-goat/pequalnp-proofs), also Apache-2.0. Their authors keep credit:
+
+- tools/templates/L_meta_72710.lean: verbatim copy of the merged proof of L-meta-72710 by
+  GitHub user HatBat (PR #88411). tools/censusgen.py regenerates its data for other tables;
+  the generic proof text is HatBat's. Our accepted proof L_meta_73824 is generated from it.
+- tools/templates/L_meta_91654.lean: verbatim copy of the merged proof of L-meta-91654 by
+  GitHub user xyzzyy (PR #88922). tools/cofgen.py regenerates its data for other tables.
+- notes/hot-family/willakone_L_meta_91702.lean and willakone_L_meta_90905.lean: verbatim
+  copies of merged proofs by GitHub user willakone (PRs #88898 and #88520), kept for study.
+- Lean statements (the `theorem PEqualNP.Outside.…` lines) are set by the pequalnp.com desk
+  and copied byte for byte, as the site requires.
+
+Substantial AI assistance: the tools, proofs and notes were written with Claude Code
+(Anthropic, model claude-opus-5-5), directed by Alexander Richard Towell.
