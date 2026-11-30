@@ -123,6 +123,24 @@ steps:
     note: "Order-3 plane, 9x12 incidence: monotone lower bound 44 on 21 inputs; research-hard"
     date: 2026-11-30
 
+  - step: L-meta-72585
+    kind: prove
+    statement: "Side-five table 20495777: AND/OR circuit of at most 9 gates"
+    outcome: handed_back
+    reason: statement_seems_false
+    points: 41
+    note: notes/L-meta-72585.md
+    tools: [tools/readonce_check.py, tools/encn.py]
+    method: "Minimum is 10: read-once counting argument plus exhaustive search (Codex), SAT 8 UNSAT"
+    date: 2026-11-30
+
+  - step: L-meta-95470
+    kind: value
+    outcome: handed_back
+    reason: out_of_time
+    note: "7-input value step; lower bound route like 79219, out of reach"
+    date: 2026-11-30
+
 # Reusable methods worth spinning off (candidates for a paper, package or Zenodo deposit):
 spinoffs:
   - name: exact-synthesis encoder for bipartite-table monotone circuits
