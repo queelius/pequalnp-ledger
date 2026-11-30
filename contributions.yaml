@@ -82,6 +82,47 @@ steps:
       11 and 10 gates undecided after 3 h each. Lower bound in Lean out of reach.
     date: 2026-11-29
 
+  - step: L-meta-51620
+    kind: prove
+    statement: "One NOT gate saves nothing for edge detection on an 8-vertex, 18-edge graph"
+    outcome: handed_back
+    reason: out_of_time
+    points: 53
+    note: notes/L-meta-51620.md
+    tools: [tools/notgen.py, tools/bicover.py, tools/biclique.py, tools/encn.py]
+    method: >-
+      Generator for the one-NOT family (gate elimination + live-set core search, template
+      L_meta_55583). Low 11 proved fast; no 12-gate monotone witness found; Low 12 too slow.
+    date: 2026-11-30
+
+  - step: L-meta-4218
+    kind: refute
+    outcome: handed_back
+    reason: other
+    note: "Fano double re-read: needs a structured <=27-gate counterexample; likely none"
+    date: 2026-11-30
+
+  - step: L-meta-32582
+    kind: prove
+    outcome: handed_back
+    reason: other
+    note: "Almost-uniform sampler correctness: large formalization"
+    date: 2026-11-30
+
+  - step: L-clb-212
+    kind: refute
+    outcome: handed_back
+    reason: out_of_time
+    note: "Shared circuit <=15 for table 1981 and complement; merged refutes reach only <=13 (L_clb_136)"
+    date: 2026-11-30
+
+  - step: L-meta-3786
+    kind: refute
+    outcome: handed_back
+    reason: missing_lemma
+    note: "Order-3 plane, 9x12 incidence: monotone lower bound 44 on 21 inputs; research-hard"
+    date: 2026-11-30
+
 # Reusable methods worth spinning off (candidates for a paper, package or Zenodo deposit):
 spinoffs:
   - name: exact-synthesis encoder for bipartite-table monotone circuits
@@ -90,5 +131,8 @@ spinoffs:
   - name: n-input exact-synthesis encoder (AND/OR/NOT, all gates count)
     files: [tools/encn.py, tools/decn.py]
     status: working; validated on XOR3 and merged V_meta_9930; found 12-gate circuit for 79219
+  - name: one-NOT family generator (Low via gate elimination + live-set core search)
+    files: [tools/notgen.py, tools/bicover.py]
+    status: emitter validated on L_meta_55583; needs a witness search that scales (SAT or GPU)
   - name: table-row recipe (SAT upper bound + kernel live-set lower bound)
     status: method used for 6300; generator kernelsearch.py was lost with the scratchpad, rebuild here

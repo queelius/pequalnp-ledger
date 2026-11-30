@@ -7,16 +7,35 @@ Every gate counts, NOT gates included, matching HasCircuitSize.
 Pruning that keeps the answer for "some circuit of size <= S exists": in a minimal circuit no gate
 is constant and no gate repeats the truth table of an earlier wire (else it can be removed).
 
-Usage: encn.py N TABLE S out.cnf out.map.json [--no-not]
+Usage: encn.py N TABLE S out.cnf out.map.json [--no-not] [--mono]
+
+--mono: the table is monotone; build an AND/OR circuit and encode only the minimal true points and
+maximal false points (correct there implies correct everywhere for a monotone circuit). The
+pruning stays sound on these rows: a gate constant or duplicated on them can be removed.
 """
 import itertools
 import json
 import sys
 
 
-def build(n, table, S, use_not=True):
-    R = 1 << n
-    target = [(table >> i) & 1 for i in range(R)]
+def mono_rows(n, table):
+    """Minimal true points and maximal false points of a monotone table.
+
+    A monotone circuit that is right on these rows is right on every row."""
+    f = lambda x: (table >> x) & 1
+    rows = []
+    for x in range(1 << n):
+        if f(x) and all(not f(x & ~(1 << v)) for v in range(n) if (x >> v) & 1):
+            rows.append(x)
+        if not f(x) and all(f(x | (1 << v)) for v in range(n) if not (x >> v) & 1):
+            rows.append(x)
+    return rows
+
+
+def build(n, table, S, use_not=True, rows=None):
+    rows = list(range(1 << n)) if rows is None else rows
+    R = len(rows)
+    target = [(table >> rows[i]) & 1 for i in range(R)]
     nv = 0
 
     def new():
@@ -28,7 +47,7 @@ def build(n, table, S, use_not=True):
     val = {(t, n + k): new() for t in range(R) for k in range(S)}
 
     def inp(t, w):
-        return (t >> w) & 1 == 1
+        return (rows[t] >> w) & 1 == 1
 
     def lit(t, w, pos=True):
         """Literal for 'wire w is pos on row t': int, or True/False for input constants."""
@@ -107,7 +126,9 @@ def build(n, table, S, use_not=True):
 def main():
     n, table, S = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
     out, mapout = sys.argv[4], sys.argv[5]
-    nv, cls, vmap = build(n, table, S, use_not="--no-not" not in sys.argv)
+    mono = "--mono" in sys.argv
+    rows = mono_rows(n, table) if mono else None
+    nv, cls, vmap = build(n, table, S, use_not=not mono and "--no-not" not in sys.argv, rows=rows)
     with open(out, "w") as f:
         f.write(f"p cnf {nv} {len(cls)}\n")
         for c in cls:
