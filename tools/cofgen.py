@@ -147,8 +147,9 @@ def bound(words, cap=11, budget=3_000_000):
     return b, tree
 
 
-def best_pairs(g, tries=12, seed=1):
-    """64 pairs with the best certified bound: short pairs first, then random samples."""
+def best_pairs(g, tries=12, seed=1, target=None):
+    """64 pairs with the best certified bound (stops once target is reached): short pairs first,
+    then random samples."""
     import random
     rnd = random.Random(seed)
     best = (0, 0, None)
@@ -161,38 +162,71 @@ def best_pairs(g, tries=12, seed=1):
             words = pack(sel)
             if len(set(words)) < 5:
                 continue
-            b, tree = bound(words)
+            b, tree = bound(words, cap=target or 11)
             if b > best[0] or (b == best[0] and best[2] is not None and tree < best[1]):
                 best = (b, tree, words)
+            if target and best[0] >= target:
+                return best
     return best
 
 
-def analyze(T, verbose=True):
-    """Per pin: the certified bound b for both cofactors; then one SAT call for a monotone witness of
-    size b + 3 (minimality of the witness is not needed by the proof)."""
+def _sat(args):
     import multi
-    pins = []
-    for pin in range(6):
-        g0, g1 = cofactor(T, pin, 0), cofactor(T, pin, 1)
-        if g0 == g1:
-            continue
-        r0, r1 = best_pairs(g0), best_pairs(g1)
-        b = min(r0[0], r1[0])
-        if verbose:
-            print(f"pin {pin}: bounds {r0[0]} {r1[0]} trees {r0[1]} {r1[1]}", file=sys.stderr)
-        pins.append({"pin": pin, "b": b, 0: {"words": r0[2], "tree": r0[1]}, 1: {"words": r1[2], "tree": r1[1]}})
+    T, S = args
+    r = multi.solve(6, [T], S, use_not=False)
+    return S, r
+
+
+def _pin(args):
+    T, pin, target = args
+    g0, g1 = cofactor(T, pin, 0), cofactor(T, pin, 1)
+    if g0 == g1:
+        return None
+    r0 = best_pairs(g0, target=target)
+    if r0[0] < target:
+        return {"pin": pin, "b": r0[0]}
+    r1 = best_pairs(g1, target=target)
+    return {"pin": pin, "b": min(r0[0], r1[0]), 0: {"words": r0[2], "tree": r0[1]}, 1: {"words": r1[2], "tree": r1[1]}}
+
+
+def analyze(T, verbose=True, sizes=range(7, 14), sat_wait=900):
+    """1) monotone witnesses at several sizes in parallel (SAT answers fast; an unanswered size is
+    treated as unavailable, minimality is not needed); 2) for the smallest witness size M, certify
+    b = M - 3 on both cofactors of some pin (search stops at the target)."""
+    import multiprocessing as mp
+    import time
     res = {"table": T, "M": None, "witness": None, "out": None, "pins": []}
-    if not pins:
+    pool = mp.Pool(len(sizes))
+    jobs = [pool.apply_async(_sat, ((T, S),)) for S in sizes]
+    found, t0 = {}, time.time()
+    for S, j in zip(sizes, jobs):
+        left = max(1, sat_wait - (time.time() - t0))
+        try:
+            _, r = j.get(timeout=left)
+        except mp.TimeoutError:
+            continue
+        if r:
+            found[S] = r
+            break  # sizes ascend: the first SAT one answered is the smallest available
+    pool.terminate()
+    if not found:
+        if verbose:
+            print("no monotone witness found in time", file=sys.stderr)
         return res
-    b = max(p["b"] for p in pins)
-    if b < 1:
-        return res
-    circ = multi.solve(6, [T], b + 3, use_not=False)
+    M = min(found)
+    circ = found[M]
     if verbose:
-        print(f"monotone witness of size {b + 3}:", "found" if circ else "none (method does not apply)", file=sys.stderr)
-    if circ:
-        res.update(M=b + 3, witness=circ["gates"], out=circ["outputs"],
-                   pins=[p for p in pins if p["b"] >= b])
+        print(f"monotone witness of size {M} ({time.time() - t0:.0f}s); target bound {M - 3}", file=sys.stderr)
+    with mp.Pool(6) as pp:
+        pins = [p for p in pp.map(_pin, [(T, pin, M - 3) for pin in range(6)]) if p]
+    for p in pins:
+        if verbose:
+            print(f"pin {p['pin']}: certified {p['b']}", file=sys.stderr)
+    ok = [p for p in pins if p["b"] >= M - 3 and 0 in p]
+    if ok:
+        res.update(M=M, witness=circ["gates"], out=circ["outputs"], pins=ok)
+    elif verbose:
+        print("method does not apply at this witness size", file=sys.stderr)
     return res
 
 
@@ -204,7 +238,7 @@ def emit(template, name, T, skeleton, info=None):
     import re
     import multi
     if info is None:
-        info = analyze(T, verbose=False)
+        info = analyze(T, verbose=True)
     if not info["pins"]:
         raise SystemExit("no pin certifies the bound")
     p = min(info["pins"], key=lambda q: q[0]["tree"] + q[1]["tree"])
