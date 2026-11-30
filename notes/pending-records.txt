@@ -1,0 +1,5 @@
+- L-meta-17647 handed back missing_lemma (needs unmerged hWithStrictSum; R_meta_17647_1 reduces to it)
+- L-meta-97209 handed back out_of_time (7-input value, hub upper 25)
+- L-meta-1885 handed back statement_seems_false (needs Petersen edge fn in <=18 gates with a free x0 literal; monotone star cover needs 20)
+- L-meta-73698 handed back statement_seems_false (table 25935145 has a 12-gate AND/OR/NOT circuit)
+- L-meta-97174 handed back out_of_time (7-input value, hub upper 25; drawn as --kind cut, desk had no cut free)
