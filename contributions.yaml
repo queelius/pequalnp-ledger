@@ -144,7 +144,8 @@ steps:
   - step: L-meta-73824
     kind: prove
     statement: "Side-five census: no AND/OR circuit of at most 10 gates represents table 24689961"
-    outcome: submitted
+    outcome: accepted
+    merged: 2026-11-30T16:11:21Z (merge commit 780a095a, by the lander bot)
     pr: https://github.com/open-goat/pequalnp-proofs/pull/108141
     method: "censusgen.py (live-set kernel search, template L_meta_72710), K=10; drawn and submitted unattended by pipe.sh"
     files: [proofs/submitted/L_meta_73824.lean, tools/censusgen.py, tools/pipe.sh]
