@@ -228,7 +228,16 @@ def gate_list(gates):
 def parse(stmt):
     """Shape of a supported unit statement (the desk hands statements as Lean text only)."""
     import re
-    size = int(re.search(r"C\.size ≤ (\d+)", stmt).group(1))
+    hot = re.search(r"∀ s : ℕ, PEqualNP\.MetaComplexity\.HasCircuitSize 6 \(fun x : Fin 6 → Bool => "
+                    r"Nat\.testBit \((\d+) \* 2 \^ 32 \+ (\d+)\)", stmt)
+    if hot:  # monotone six-input "NOT saves nothing" family (cofgen.py); the refute twin is skipped
+        if stmt.lstrip().split(":", 1)[1].lstrip().startswith("¬") or "Monotone2 C ∧ C.size ≤ s" not in stmt:
+            return None
+        return {"kind": "hot", "M": int(hot.group(1)) * 2 ** 32 + int(hot.group(2)), "S": 0}
+    m = re.search(r"C\.size ≤ (\d+)", stmt)
+    if not m:
+        return None
+    size = int(m.group(1))
     side = re.search(r"Represents \(fun \(i : Fin (\d+)\) \(j : Fin \d+\) => Nat\.testBit (\d+) \(\d+ \* i\.val \+ j\.val\)\) C", stmt)
     neg = "¬" in stmt.split("∃ C", 1)[0]
     clb = re.search(r"Represents \(fun u v : Fin (\d+) => \((\d+) : ℕ\)\.testBit \(\d+ \* u\.val \+ v\.val\)\) C ∧ "

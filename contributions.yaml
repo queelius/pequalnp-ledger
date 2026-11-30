@@ -141,6 +141,15 @@ steps:
     note: "7-input value step; lower bound route like 79219, out of reach"
     date: 2026-11-30
 
+  - step: L-meta-73824
+    kind: prove
+    statement: "Side-five census: no AND/OR circuit of at most 10 gates represents table 24689961"
+    outcome: submitted
+    pr: https://github.com/open-goat/pequalnp-proofs/pull/108141
+    method: "censusgen.py (live-set kernel search, template L_meta_72710), K=10; drawn and submitted unattended by pipe.sh"
+    files: [proofs/submitted/L_meta_73824.lean, tools/censusgen.py, tools/pipe.sh]
+    date: 2026-11-30
+
 # Reusable methods worth spinning off (candidates for a paper, package or Zenodo deposit):
 spinoffs:
   - name: exact-synthesis encoder for bipartite-table monotone circuits
@@ -152,5 +161,8 @@ spinoffs:
   - name: one-NOT family generator (Low via gate elimination + live-set core search)
     files: [tools/notgen.py, tools/bicover.py]
     status: emitter validated on L_meta_55583; needs a witness search that scales (SAT or GPU)
+  - name: cofactor gate-elimination generator for the monotone six-input family
+    files: [tools/cofgen.py, tools/templates/L_meta_91654.lean]
+    status: emitter regenerates merged L_meta_91654 byte for byte; Python search mirrors the kernel; coverage being measured
   - name: table-row recipe (SAT upper bound + kernel live-set lower bound)
     status: method used for 6300; generator kernelsearch.py was lost with the scratchpad, rebuild here

@@ -37,6 +37,25 @@ EOF
   echo "v $(echo "$pos" | cut -d' ' -f3-)" > $d/model.txt; echo $v > $d/variant
 }
 
+hotgen() {  # skel name table dir -> dir/out.lean via cofgen.py emit on a clab node (minutes of search)
+  local sk=$1 name=$2 tab=$3 d=$4 b=$4/hot
+  mkdir -p $b; cp $T/cofgen.py $T/multi.py $T/templates/L_meta_91654.lean $b/; cp $sk $b/skel.lean
+  cat > $b/run.sh <<EOF
+#!/bin/bash
+UV=/scratch/atowell/pnp/tools/uvbin/uv; command -v uv >/dev/null && UV=uv
+export UV_CACHE_DIR=\${UV_CACHE_DIR:-/scratch/atowell/pnp/uvcache}
+timeout 1500 \$UV run --quiet --with python-sat python cofgen.py emit L_meta_91654.lean $name $tab skel.lean > out.lean 2> err.txt
+echo "rc=\$?"; tail -3 err.txt; echo finished
+EOF
+  chmod +x $b/run.sh
+  local job; job=$(cd $b && clab submit --project pequalnp --node $NODE --cpus 2 --ram 8 --est 28m --sync --json -- ./run.sh 2>/dev/null | python3 -c 'import json,sys;print(json.load(sys.stdin)["id"])') || return 1
+  log "  cofgen $job on $NODE"
+  until clab logs $job 2>/dev/null | grep -q "^finished"; do sleep 20; st=$(clab status --json | python3 -c "import json,sys;print(next((j['status'] for j in json.load(sys.stdin)['jobs'] if j['id']=='$job'),'gone'))"); case $st in completed|failed|cancelled|gone) break;; esac; done
+  clab logs $job 2>/dev/null | grep -q "^rc=0" || { log "  cofgen: $(clab logs $job 2>/dev/null | grep -v '^\[clab' | tail -2 | tr '\n' ' ')"; return 1; }
+  clab pull $job out.lean -o $b > /dev/null 2>&1; f=$(find $b -name out.lean -newer $b/run.sh | head -1)
+  [ -s "$f" ] && cp "$f" $d/out.lean
+}
+
 cd $CLONE
 while true; do
   [ -e $WORK/STOP ] && { log "STOP file: exiting"; exit 0; }
@@ -50,7 +69,9 @@ while true; do
   log "$u held: $kind (open rival PRs: $rival)"
   ok=0
   read -r kk ks km <<< "$kind"
-  if [ "$kk" = census ]; then
+  if [ "$kk" = hot ]; then
+    hotgen $d/skel.lean $name $km $d && ok=1
+  elif [ "$kk" = census ]; then
     if [ "$ks" -le 11 ]; then python3 $T/censusgen.py $T/templates/L_meta_72710.lean $name $km $ks $d/skel.lean > $d/out.lean && ok=1; fi
   else
     (cd $T && timeout 90 $UVPY multi.py --auto $d/skel.lean $name > $d/out.lean 2> $d/err) && ok=1

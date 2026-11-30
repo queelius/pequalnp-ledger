@@ -4,6 +4,10 @@ This file is the shared playbook for every agent that works on the pequalnp.com 
 (Claude Code, Codex, Antigravity/agy, Gemini). `CLAUDE.md`, `GEMINI.md` and `AGENTS.md` in the
 proofs clone and in `~/github/research/pequalnp/` are symlinks to this one file. Edit it here.
 
+## Current handoff
+
+Start with `notes/HANDOFF-2026-11-30.md`: state of the work, open PR, running loops, next steps.
+
 ## Layout
 
 - `~/github/research/pequalnp/pequalnp-proofs/`: clone of open-goat/pequalnp-proofs
