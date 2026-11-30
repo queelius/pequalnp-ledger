@@ -11,6 +11,7 @@ Usage:
   multi.py N S T1 T2 [...] [--min]               find a circuit of size S (with --min: shrink while SAT)
   multi.py --emit SKELETON NAME CIRCUIT_JSON    write the Lean proof for the skeleton's statement
   multi.py --auto SKELETON NAME                 detect the unit's shape, solve, write the Lean file
+  multi.py --from-model SKELETON NAME MAP MODEL decode an external solver's model, check it, write the file
 """
 import itertools
 import json
@@ -27,7 +28,7 @@ def side_table(side, M):
     return [(M >> (side * u + v)) & 1 for u in range(side) for v in range(side)]
 
 
-def build(n, tables, S, use_not=True, prune=False, rows=None):
+def build(n, tables, S, use_not=True, prune=False, rows=None, sym=False):
     """tables: ints (bit x = value on input x, all 2^n rows), or with rows=[x...], lists of 0/1."""
     rows = list(range(1 << n)) if rows is None else rows
     if rows is not None and tables and isinstance(tables[0], int) and len(rows) != 1 << n:
@@ -86,6 +87,29 @@ def build(n, tables, S, use_not=True, prune=False, rows=None):
                     add([-s], [x, lit(t, a)])
                     add([-s], [-x, lit(t, a, False)])
 
+    if sym:  # adjacent independent gates appear in lexicographic order of their input pairs
+        pv = []
+        for ch in sel:
+            groups = {}
+            for (op, a, b), v in ch.items():
+                groups.setdefault((a, b), []).append(v)
+            pv.append({}); 
+            for ab, vs in groups.items():
+                if len(vs) == 1:
+                    pv[-1][ab] = vs[0]
+                else:
+                    y = new()
+                    for v in vs:
+                        cls.append([-v, y])
+                    cls.append([-y] + vs)
+                    pv[-1][ab] = y
+        for k in range(S - 1):
+            g = n + k
+            for ab, x in pv[k].items():
+                for cd, y in pv[k + 1].items():
+                    if g not in cd and cd < ab:
+                        cls.append([-x, -y])
+
     outs = []
     for T in tables:
         o = {n + k: new() for k in range(S)}
@@ -140,9 +164,9 @@ def check(n, gates, outputs, tables, rows=None):
     return all(w < n + k for k, (op, a, b) in enumerate(gates) for w in (a, b))
 
 
-def solve(n, tables, S, use_not=True, rows=None):
+def solve(n, tables, S, use_not=True, rows=None, sym=False):
     from pysat.solvers import Cadical153
-    cls, sel, outs = build(n, tables, S, use_not=use_not, rows=rows)
+    cls, sel, outs = build(n, tables, S, use_not=use_not, rows=rows, sym=sym)
     s = Cadical153(bootstrap_with=cls)
     if not s.solve():
         return None
@@ -207,6 +231,10 @@ def parse(stmt):
     size = int(re.search(r"C\.size ≤ (\d+)", stmt).group(1))
     side = re.search(r"Represents \(fun \(i : Fin (\d+)\) \(j : Fin \d+\) => Nat\.testBit (\d+) \(\d+ \* i\.val \+ j\.val\)\) C", stmt)
     neg = "¬" in stmt.split("∃ C", 1)[0]
+    clb = re.search(r"Represents \(fun u v : Fin (\d+) => \((\d+) : ℕ\)\.testBit \(\d+ \* u\.val \+ v\.val\)\) C ∧ "
+                    r"PEqualNP\.Represents\.Represents \(fun u v : Fin \d+ => !\(\(\2 : ℕ\)\.testBit", stmt)
+    if clb and not neg and "Monotone2" in stmt and "{ C with output := j }" in stmt:
+        return {"kind": "clb", "side": int(clb.group(1)), "M": int(clb.group(2)), "S": size}
     if side and neg and "Monotone2" in stmt and int(side.group(1)) == 5:
         return {"kind": "census", "side": 5, "M": int(side.group(2)), "S": size}
     if side and not neg and "∃ C" in stmt:
@@ -229,6 +257,24 @@ def emit_side(skeleton, name, gates, out):
         "".join(f"  · {tac}\n" for _ in range(parts))
 
 
+def emit_clb(skeleton, name, gates, outputs):
+    head, stmt = statement(skeleton, name)
+    gl = gate_list(gates).replace("⟩, ⟨", "⟩,\n    ⟨")
+    return head + f"""namespace PEqualNP.Outside.{name}
+
+def witness : PEqualNP.CircuitLowerBounds.Circuit :=
+  ⟨[{gl}], {outputs[0]}⟩
+
+end PEqualNP.Outside.{name}
+
+open PEqualNP.Outside.{name}
+
+""" + stmt + f""":= by
+  refine ⟨witness, ?_, by decide, by decide, {outputs[1]}, by decide, by decide +kernel, by decide +kernel⟩
+  simp [PEqualNP.MetaComplexity.Monotone2, witness]
+"""
+
+
 def auto(skeleton, name):
     """Find a witness for a supported positive unit and return the Lean file (or None)."""
     _, stmt = statement(skeleton, name)
@@ -237,6 +283,13 @@ def auto(skeleton, name):
         return None, "unsupported statement shape"
     if sh["kind"] == "census":
         return None, "census refutation: use censusgen.py"
+    if sh["kind"] == "clb":
+        k = sh["side"]
+        tab = side_table(k, sh["M"])
+        r = solve(2 * k, [tab, [1 - b for b in tab]], sh["S"], use_not=False, rows=side_rows(k))
+        if not r:
+            return None, f"UNSAT at {sh['S']}: the claim is false"
+        return emit_clb(skeleton, name, r["gates"], r["outputs"]), r
     if sh["kind"] == "side":
         k = sh["side"]
         rows, tab = side_rows(k), side_table(k, sh["M"])
@@ -250,7 +303,35 @@ def auto(skeleton, name):
     return emit(skeleton, name, r), r
 
 
+def from_model(skeleton, name, mapfile, modelfile):
+    """Decode a DIMACS model (lines starting with v) written for build(...) with the given map."""
+    mp = json.load(open(mapfile))
+    m = set(int(x) for line in open(modelfile) for x in line.split()[1:] if int(x) > 0)
+    gates = []
+    for ch in mp["sel"]:
+        key = next(k for k, v in ch.items() if v in m)
+        op, a, b = key.split(",")
+        gates.append((op, int(a), int(b)))
+    outputs = [int(next(w for w, v in o.items() if v in m)) for o in mp["outs"]]
+    _, stmt = statement(skeleton, name)
+    sh = parse(stmt)
+    if sh["kind"] == "side":
+        k = sh["side"]
+        assert check(2 * k, gates, outputs, [side_table(k, sh["M"])], side_rows(k))
+        return emit_side(skeleton, name, gates, outputs[0])
+    if sh["kind"] == "clb":
+        k = sh["side"]
+        t = side_table(k, sh["M"])
+        assert check(2 * k, gates, outputs, [t, [1 - b for b in t]], side_rows(k))
+        return emit_clb(skeleton, name, gates, outputs)
+    assert check(sh["n"], gates, outputs, sh["tables"])
+    return emit(skeleton, name, {"n": sh["n"], "gates": gates, "outputs": outputs})
+
+
 def main():
+    if sys.argv[1] == "--from-model":
+        sys.stdout.write(from_model(*sys.argv[2:6]))
+        return
     if sys.argv[1] == "--auto":
         lean, info = auto(sys.argv[2], sys.argv[3])
         print(json.dumps(info) if not isinstance(info, str) else info, file=sys.stderr)
