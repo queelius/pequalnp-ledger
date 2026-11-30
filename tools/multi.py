@@ -225,13 +225,73 @@ def gate_list(gates):
     return ", ".join(f"⟨.{op}, [{a}]⟩" if op == "not" else f"⟨.{op}, [{a}, {b}]⟩" for op, a, b in gates)
 
 
+def _parse_nat_expr(expr):
+    """Parse a plain decimal Nat literal or `A * 2 ^ E + B` expression."""
+    import re
+    s = expr.strip()
+    if s.isdigit():
+        return int(s)
+    m = re.fullmatch(r"(\d+)\s*\*\s*2\s*\^\s*(\d+)\s*\+\s*(\d+)", s)
+    if m:
+        return int(m.group(1)) * (1 << int(m.group(2))) + int(m.group(3))
+    return None
+
+
+def parse_value(gap):
+    """Parse a desk value-unit gap dict (from .pnp/<id>.json or /desk/row)."""
+    import re
+    if not isinstance(gap, dict) or gap.get("kind") != "value":
+        return None
+    tmpl = gap.get("template") or ""
+    m = re.search(
+        r"PEqualNP\.MetaComplexity\.HasCircuitSize\s+(\d+)\s+"
+        r"\(fun\s+x\s*:\s*Fin\s+\1\s*→\s*Bool\s*=>\s*\(([^)]+)\s*:\s*ℕ\)\.testBit\s+"
+        r"\(PEqualNP\.MetaComplexity\.tableIndex\s+x\)\)\s+@@VALUE@@\s*∧\s*"
+        r"∀\s+t\s*:\s*ℕ,\s*PEqualNP\.MetaComplexity\.HasCircuitSize\s+\1",
+        tmpl,
+    )
+    if not m:
+        return None
+    n = int(m.group(1))
+    M = _parse_nat_expr(m.group(2))
+    if M is None or n not in (5, 6, 7):
+        return None
+    return {"kind": "exact", "n": n, "M": M, "S": int(gap.get("value_max") or 0)}
+
+
 def parse(stmt):
     """Shape of a supported unit statement (the desk hands statements as Lean text only)."""
     import re
+    after_colon = stmt.split(":", 1)[1].lstrip() if ":" in stmt else stmt.lstrip()
+    if after_colon.startswith("("):
+        after_colon = after_colon[1:].lstrip()
+    hot7 = re.search(
+        r"∀\s+s\s*:\s*ℕ,\s*PEqualNP\.MetaComplexity\.HasCircuitSize\s+7\s+"
+        r"\(fun\s+x\s*:\s*Fin\s+7\s*→\s*Bool\s*=>\s*Nat\.testBit\s+(\([^)]+\)|\d+)",
+        stmt,
+    )
+    if hot7:  # monotone seven-input "NOT saves nothing" family (mono7gen.py); refute twins skipped
+        if after_colon.startswith("¬") or "Monotone2 C ∧ C.size ≤ s" not in stmt:
+            return None
+        M = _parse_nat_expr(hot7.group(1).strip("() "))
+        if M is not None:
+            return {"kind": "mono7", "n": 7, "M": M, "S": 0}
+    exact = re.search(
+        r"PEqualNP\.MetaComplexity\.HasCircuitSize\s+(\d+)\s+"
+        r"\(fun\s+x\s*:\s*Fin\s+\1\s*→\s*Bool\s*=>\s*\(([^)]+)\s*:\s*ℕ\)\.testBit\s+"
+        r"\(PEqualNP\.MetaComplexity\.tableIndex\s+x\)\)\s+(\d+)\s*∧\s*"
+        r"∀\s+t\s*:\s*ℕ,\s*PEqualNP\.MetaComplexity\.HasCircuitSize\s+\1",
+        stmt,
+    )
+    if exact and not after_colon.startswith("¬"):
+        n = int(exact.group(1))
+        M = _parse_nat_expr(exact.group(2))
+        if M is not None and n in (5, 6, 7):
+            return {"kind": "exact", "n": n, "M": M, "S": int(exact.group(3))}
     hot = re.search(r"∀ s : ℕ, PEqualNP\.MetaComplexity\.HasCircuitSize 6 \(fun x : Fin 6 → Bool => "
                     r"Nat\.testBit \((\d+) \* 2 \^ 32 \+ (\d+)\)", stmt)
     if hot:  # monotone six-input "NOT saves nothing" family (cofgen.py); the refute twin is skipped
-        if stmt.lstrip().split(":", 1)[1].lstrip().startswith("¬") or "Monotone2 C ∧ C.size ≤ s" not in stmt:
+        if after_colon.startswith("¬") or "Monotone2 C ∧ C.size ≤ s" not in stmt:
             return None
         return {"kind": "hot", "M": int(hot.group(1)) * 2 ** 32 + int(hot.group(2)), "S": 0}
     m = re.search(r"C\.size ≤ (\d+)", stmt)
