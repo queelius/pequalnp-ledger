@@ -69,10 +69,26 @@ steps:
       Pruning.induced (excess 4 over 11 lines).
     date: 2026-11-29
 
+  - step: L-meta-79219
+    kind: value
+    statement: "6-input function 17215265662757816448: least AND/OR/NOT fan-in-2 circuit size"
+    outcome: handed_back
+    reason: out_of_time
+    points: 110
+    note: notes/L-meta-79219.md
+    tools: [tools/encn.py, tools/decn.py]
+    method: >-
+      SAT exact synthesis on an21: verified 12-gate monotone circuit (hub upper bound was 24);
+      11 and 10 gates undecided after 3 h each. Lower bound in Lean out of reach.
+    date: 2026-11-29
+
 # Reusable methods worth spinning off (candidates for a paper, package or Zenodo deposit):
 spinoffs:
   - name: exact-synthesis encoder for bipartite-table monotone circuits
     files: [tools/enc.py, tools/dec.py]
     status: working; validated against merged proof L_meta_66427 (14 gates SAT)
+  - name: n-input exact-synthesis encoder (AND/OR/NOT, all gates count)
+    files: [tools/encn.py, tools/decn.py]
+    status: working; validated on XOR3 and merged V_meta_9930; found 12-gate circuit for 79219
   - name: table-row recipe (SAT upper bound + kernel live-set lower bound)
     status: method used for 6300; generator kernelsearch.py was lost with the scratchpad, rebuild here
