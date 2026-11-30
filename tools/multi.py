@@ -265,17 +265,13 @@ def parse(stmt):
     after_colon = stmt.split(":", 1)[1].lstrip() if ":" in stmt else stmt.lstrip()
     if after_colon.startswith("("):
         after_colon = after_colon[1:].lstrip()
-    hot7 = re.search(
-        r"∀\s+s\s*:\s*ℕ,\s*PEqualNP\.MetaComplexity\.HasCircuitSize\s+7\s+"
-        r"\(fun\s+x\s*:\s*Fin\s+7\s*→\s*Bool\s*=>\s*Nat\.testBit\s+(\([^)]+\)|\d+)",
-        stmt,
-    )
-    if hot7:  # monotone seven-input "NOT saves nothing" family (mono7gen.py); refute twins skipped
-        if after_colon.startswith("¬") or "Monotone2 C ∧ C.size ≤ s" not in stmt:
-            return None
-        M = _parse_nat_expr(hot7.group(1).strip("() "))
-        if M is not None:
-            return {"kind": "mono7", "n": 7, "M": M, "S": 0}
+    try:
+        import mono7gen
+        m7 = mono7gen.parse_skeleton(stmt if ":=" in stmt else stmt + " := by\n  sorry\n")
+        if m7 is not None:
+            return {"kind": "mono7" if m7["n"] == 7 else "hot", "n": m7["n"], "M": m7["T"], "S": 0}
+    except Exception:
+        pass
     exact = re.search(
         r"PEqualNP\.MetaComplexity\.HasCircuitSize\s+(\d+)\s+"
         r"\(fun\s+x\s*:\s*Fin\s+\1\s*→\s*Bool\s*=>\s*\(([^)]+)\s*:\s*ℕ\)\.testBit\s+"
@@ -290,7 +286,7 @@ def parse(stmt):
             return {"kind": "exact", "n": n, "M": M, "S": int(exact.group(3))}
     hot = re.search(r"∀ s : ℕ, PEqualNP\.MetaComplexity\.HasCircuitSize 6 \(fun x : Fin 6 → Bool => "
                     r"Nat\.testBit \((\d+) \* 2 \^ 32 \+ (\d+)\)", stmt)
-    if hot:  # monotone six-input "NOT saves nothing" family (cofgen.py); the refute twin is skipped
+    if hot:  # monotone six-input "NOT saves nothing" family; the refute twin is skipped
         if after_colon.startswith("¬") or "Monotone2 C ∧ C.size ≤ s" not in stmt:
             return None
         return {"kind": "hot", "M": int(hot.group(1)) * 2 ** 32 + int(hot.group(2)), "S": 0}
