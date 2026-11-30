@@ -152,6 +152,20 @@ steps:
     files: [proofs/submitted/L_meta_73824.lean, tools/censusgen.py, tools/pipe.sh]
     date: 2026-11-30
 
+  - step: batch-2026-11-30-screen-and-release
+    kind: mixed
+    outcome: handed_back
+    reason: other
+    count: 614
+    unique_units: 456
+    note: notes/pending-records.txt
+    method: >-
+      Automated draw.sh/pipe.sh screening and manual probes on 2026-11-30: 606 non-templated units
+      drawn and released `other`, plus 8 investigated hand-backs (L-meta-17647 missing_lemma;
+      L-meta-1885 and L-meta-73698 statement_seems_false; L-meta-97209, L-meta-97174, L-meta-60143,
+      L-meta-59755, and L-clb-186 out_of_time). Full per-unit list in notes/pending-records.txt.
+    date: 2026-11-30
+
 # Reusable methods worth spinning off (candidates for a paper, package or Zenodo deposit):
 spinoffs:
   - name: exact-synthesis encoder for bipartite-table monotone circuits
