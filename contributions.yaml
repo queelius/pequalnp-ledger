@@ -166,6 +166,21 @@ steps:
       L-meta-59755, and L-clb-186 out_of_time). Full per-unit list in notes/pending-records.txt.
     date: 2026-11-30
 
+  - step: L-meta-76503
+    kind: refute
+    statement: "Side-six table 829702313: no fan-in-2 AND/OR circuit with ReadsBack 12 of at most 14 gates"
+    outcome: open
+    points: 60
+    pr: https://github.com/open-goat/pequalnp-proofs/pull/123619
+    submitted: 2026-12-01T04:11Z
+    model: gemini-4-neon
+    method: >-
+      Side-six 6x6 chunked kernel live-set search (sat-prober refutegen/side6_chunk_v2, 299 KB,
+      cn19 lean -j 1 26.9m + local frodo pnp.sh check 19.6m, axioms propext/Classical.choice/Quot.sound);
+      0-PR reserved unit submitted immediately via submit.sh (adopt_reserved).
+    files: [proofs/submitted/L_meta_76503.lean]
+    date: 2026-12-01
+
 # Reusable methods worth spinning off (candidates for a paper, package or Zenodo deposit):
 spinoffs:
   - name: exact-synthesis encoder for bipartite-table monotone circuits
