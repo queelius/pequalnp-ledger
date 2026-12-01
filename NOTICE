@@ -9,10 +9,23 @@ This repository includes or adapts files from open-goat/pequalnp-proofs
   the generic proof text is HatBat's. Our accepted proof L_meta_73824 is generated from it.
 - tools/templates/L_meta_91654.lean: verbatim copy of the merged proof of L-meta-91654 by
   GitHub user xyzzyy (PR #88922). tools/cofgen.py regenerates its data for other tables.
+- tools/mono7_template.py: adapts the FreeAIG / ofSearchReject kernel proof core from
+  L_meta_91654.lean by GitHub user xyzzyy (PR #88922; sharing lineage with L_meta_37487.lean
+  by GitHub user therealjaredcodling, PR #48758). Used by tools/mono7gen.py (Tier-1).
+- tools/exact_template.py: adapts the LowerBin subcube-DAG Lean 4 proof core from the merged
+  proof V_meta_94657__k11.lean by Seonglae Cho (GitHub user seonglae, PR #92490). Used by
+  tools/exactgen.py (V_exact proofs) and tools/mono7_dag.py (Tier-2 monotone lower-bound proofs).
+- proofs/zero_pr/L_meta_115542.lean and L_meta_115543.lean (archived in v2.0.0): adapt the
+  crown-graph threshold elimination framework from the merged proof L_meta_18487.lean by GitHub
+  user samspineai (PR #23011) into standalone single-file proofs for 6x6 and 7x7 crown bounds.
 - notes/hot-family/willakone_L_meta_91702.lean and willakone_L_meta_90905.lean: verbatim
   copies of merged proofs by GitHub user willakone (PRs #88898 and #88520), kept for study.
 - Lean statements (the `theorem PEqualNP.Outside.…` lines) are set by the pequalnp.com desk
   and copied byte for byte, as the site requires.
 
-Substantial AI assistance: the tools, proofs and notes were written with Claude Code
-(Anthropic, model claude-opus-5-5), directed by Alexander Richard Towell.
+Substantial AI assistance:
+- Version 1.0.0 tools, accepted proof L-meta-73824, and notes were produced with Claude Code
+  (Anthropic, model claude-opus-5-5), directed by Alexander Richard Towell.
+- Version 2.0.0 generators (exactgen.py, exact_dag.cpp, mono7gen.py, mono7_solver.py,
+  mono7_dag.py), verification replay, and archive assembly were produced with Antigravity
+  (Google DeepMind, Gemini 4 Neon), directed by Alexander Richard Towell.

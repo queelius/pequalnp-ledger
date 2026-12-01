@@ -1,8 +1,9 @@
 cff-version: 1.2.0
-message: "Cite the exact version DOI for these archived bytes; the concept DOI identifies the evolving collection."
-title: "pequalnp.com contributions by Alexander Richard Towell: accepted Lean proofs and their generators"
+message: "Cite the exact version DOI for these archived bytes; the concept DOI (10.5281/zenodo.24694734) identifies the evolving collection."
+title: "pequalnp.com contributions by Alexander Richard Towell: Lean 4 proofs, certificate generators, and independent verification archive"
 type: dataset
-version: "1.0.0"
+version: "2.0.0"
+date-released: "2026-12-01"
 authors:
   - family-names: Towell
     given-names: Alexander Richard
@@ -15,6 +16,7 @@ keywords:
   - formal verification
   - circuit complexity
   - monotone circuits
+  - exact circuit synthesis
   - P vs NP
   - pequalnp.com
   - AI-assisted research
