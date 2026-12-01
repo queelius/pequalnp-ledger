@@ -181,6 +181,20 @@ steps:
     files: [proofs/submitted/L_meta_76503.lean]
     date: 2026-12-01
 
+  - step: L-meta-100309
+    kind: refute
+    statement: "5-input monotone table 4008241824: no <=9-gate AND/OR/NOT circuit with none_dead, no_double_not, and a NOT on a gate >= 5"
+    outcome: open
+    pr: https://github.com/open-goat/pequalnp-proofs/pull/123641
+    submitted: 2026-12-01T05:26Z
+    model: gemini-4-neon
+    method: >-
+      5-input monotone LowerBin/DAG refutation (exact-builder, 234 KiB, cn19 lean -j 4 65s +
+      local frodo pnp.sh check 67s, axioms propext/Classical.choice/Quot.sound);
+      0-PR reserved unit submitted immediately via submit.sh (adopt_reserved).
+    files: [proofs/submitted/L_meta_100309.lean]
+    date: 2026-12-01
+
 # Reusable methods worth spinning off (candidates for a paper, package or Zenodo deposit):
 spinoffs:
   - name: exact-synthesis encoder for bipartite-table monotone circuits
