@@ -36,6 +36,10 @@ if _THIS_DIR not in sys.path:
 
 import mono7_solver as solver
 from mono7_template import KERNEL_BODY
+try:
+    import mono7_dag as dag_backend
+except ImportError:
+    dag_backend = None
 
 
 def _eval_nat_expr(expr):
@@ -471,13 +475,74 @@ def solve_unit(parsed, threads=8, timeout=90.0, cadical_path=None, budget=15_000
             }
 
 
+def solve_tier2_dag(parsed, threads=8, timeout=90.0, cadical_path=None, node_limit=8000, sub_limit=1500):
+    """Tier-2 exact_dag LowerBin + minterm/maxterm CaDiCaL portfolio solver.
+
+    If the max-LB DAG produces a Lean file > 512 KiB (or huge node count),
+    automatically retries with `target_lb = lb - 1` and witness size `lb`
+    which is typically 5x-10x smaller and faster in Lean!
+    """
+    if dag_backend is None:
+        return None, None, {"status": "no_dag_backend"}
+    n = parsed["n"]
+    T = parsed["T"]
+    t0 = time.time()
+    lb, cert, msg = dag_backend.run_dag_lb(
+        n, T, target_lb=None, node_limit=node_limit, sub_limit=sub_limit, timeout=min(timeout, 30.0)
+    )
+    if lb is None or cert is None:
+        return None, None, {"status": "dag_failed", "msg": msg, "elapsed": round(time.time() - t0, 2)}
+
+    # If cert at `lb` is non-trivial (>1200 nodes -> slow in Lean or risks >512 KiB),
+    # try `lb - 1` with witness size `lb` first! When M = lb exists, the DAG shrinks 10x-20x
+    # (e.g. 2700 nodes / >900s Lean -> 185 nodes / ~25s Lean).
+    tot_nodes = sum(len(sc["forest"]) for sc in cert["subcubes"])
+    candidates = [(lb, cert, msg)]
+    if tot_nodes > 1200 and lb >= 8:
+        lb_lo, cert_lo, msg_lo = dag_backend.run_dag_lb(
+            n, T, target_lb=lb - 1, node_limit=node_limit, sub_limit=sub_limit, timeout=15.0
+        )
+        if lb_lo is not None and cert_lo is not None:
+            candidates = [(lb_lo, cert_lo, msg_lo), (lb, cert, msg)]
+
+    last_err = None
+    for idx_c, (cur_lb, cur_cert, cur_msg) in enumerate(candidates):
+        rem = max(5.0, timeout - (time.time() - t0))
+        sat_cap = min(60.0, rem * 0.55) if (len(candidates) > 1 and idx_c == 0 and cur_lb < lb) else 90.0
+        wit = solver.synthesize_monotone(n, T, cur_lb + 1, threads=threads, timeout=min(rem, sat_cap), cadical_path=cadical_path)
+        if isinstance(wit, dict):
+            code = dag_backend.emit_dag_lean(parsed, cur_cert, wit)
+            if len(code.encode("utf-8")) <= 524288:
+                return cur_cert, wit, {
+                    "status": "ok",
+                    "tier": 2,
+                    "lb": cur_lb,
+                    "M": wit["size"],
+                    "dag": cur_msg,
+                    "elapsed": round(time.time() - t0, 2),
+                }
+            last_err = f"too_large ({len(code.encode('utf-8'))} bytes)"
+        else:
+            last_err = "dag_wit_unsat" if wit == "UNSAT" else "dag_wit_timeout"
+    return None, None, {
+        "status": last_err or "dag_failed",
+        "tier": 2,
+        "lb": lb,
+        "dag": msg,
+        "elapsed": round(time.time() - t0, 2),
+    }
+
+
 def main():
     ap = argparse.ArgumentParser(description="7-input (and 6-input) monotone 'NOT saves nothing' Lean proof generator")
     ap.add_argument("skeleton", help="Path to skeleton .lean file")
     ap.add_argument("-o", "--output", help="Output .lean file path (default: stdout)")
     ap.add_argument("--threads", type=int, default=8, help="Parallel threads for CaDiCaL portfolio (default: 8)")
     ap.add_argument("--timeout", type=float, default=90.0, help="Total solve timeout in seconds (default: 90)")
-    ap.add_argument("--budget", type=int, default=15_000, help="Max Lean kernel search tree nodes per leaf (default: 15000)")
+    ap.add_argument("--budget", type=int, default=15_000, help="Max Lean kernel search tree nodes per leaf for Tier 1 (default: 15000)")
+    ap.add_argument("--tier", choices=["auto", "1", "2"], default="auto", help="Solver tier: auto (Tier 1 then Tier 2 exact_dag), 1 (FreeAIG only), 2 (exact_dag only)")
+    ap.add_argument("--node-limit", type=int, default=8000, help="Root node limit for Tier-2 exact_dag (default: 8000)")
+    ap.add_argument("--sub-limit", type=int, default=1500, help="Subcube node limit for Tier-2 exact_dag (default: 1500)")
     ap.add_argument("--cadical", default=None, help="Path to CaDiCaL binary")
     ap.add_argument("--check-only", action="store_true", help="Only check if skeleton matches mono7/mono6 family (exit 0=match, 2=no)")
     ap.add_argument("--analyze-only", action="store_true", help="Print lower-bound + witness JSON without emitting Lean")
@@ -493,24 +558,52 @@ def main():
         print(json.dumps({"status": "supported", "name": parsed["name"], "n": parsed["n"], "T": str(parsed["T"])}))
         sys.exit(0)
 
-    lb_data, witness, stats = solve_unit(
-        parsed,
-        threads=args.threads,
-        timeout=args.timeout,
-        cadical_path=args.cadical,
-        budget=args.budget,
-    )
-    if lb_data is None or witness is None:
-        print(json.dumps(stats), file=sys.stderr)
+    t_start = time.time()
+    lean_code = None
+    stats = None
+
+    if args.tier in ("auto", "1"):
+        t1_budget_time = min(args.timeout, 35.0) if (args.tier == "auto" and dag_backend is not None) else args.timeout
+        lb_data, witness, stats = solve_unit(
+            parsed,
+            threads=args.threads,
+            timeout=t1_budget_time,
+            cadical_path=args.cadical,
+            budget=args.budget,
+        )
+        if lb_data is not None and witness is not None:
+            stats["tier"] = 1
+            if args.analyze_only:
+                print(json.dumps({"stats": stats, "lb": lb_data, "witness": witness}))
+                sys.exit(0)
+            lean_code = emit_lean(parsed, lb_data, witness)
+
+    if lean_code is None and args.tier in ("auto", "2") and dag_backend is not None:
+        rem = max(10.0, args.timeout - (time.time() - t_start))
+        cert, witness, stats = solve_tier2_dag(
+            parsed,
+            threads=args.threads,
+            timeout=rem,
+            cadical_path=args.cadical,
+            node_limit=args.node_limit,
+            sub_limit=args.sub_limit,
+        )
+        if cert is not None and witness is not None:
+            if args.analyze_only:
+                print(json.dumps({"stats": stats, "witness": witness}))
+                sys.exit(0)
+            lean_code = dag_backend.emit_dag_lean(parsed, cert, witness)
+
+    if lean_code is None:
+        print(json.dumps(stats or {"status": "failed"}), file=sys.stderr)
         sys.exit(1)
 
-    if args.analyze_only:
-        print(json.dumps({"stats": stats, "lb": lb_data, "witness": witness}))
-        sys.exit(0)
-
-    lean_code = emit_lean(parsed, lb_data, witness)
     stats["bytes"] = len(lean_code.encode("utf-8"))
     stats["lines"] = lean_code.count("\n")
+    if stats["bytes"] > 524288:
+        stats["status"] = "too_large"
+        print(json.dumps(stats), file=sys.stderr)
+        sys.exit(1)
     print(json.dumps(stats), file=sys.stderr)
 
     if args.output:

@@ -48,7 +48,7 @@ EOF
 mono7gen_clab() {  # skel name dir -> dir/out.lean via mono7gen.py on clab node
   local sk=$1 name=$2 d=$3 b=$3/mono7
   mkdir -p "$b"
-  cp "$T/mono7gen.py" "$T/mono7_solver.py" "$T/mono7_template.py" "$b/"
+  cp "$T/mono7gen.py" "$T/mono7_solver.py" "$T/mono7_template.py" "$T/mono7_dag.py" "$T/exactgen.py" "$T/exact_template.py" "$T/exact_dag.cpp" "$b/"
   cp "$sk" "$b/skel.lean"
   cat > "$b/run.sh" <<EOF
 #!/bin/bash

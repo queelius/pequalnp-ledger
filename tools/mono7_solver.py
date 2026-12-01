@@ -715,6 +715,7 @@ def find_cadical(preferred=None):
         cands.append(os.environ["CADICAL"])
     cands.extend([
         "/scratch/atowell/pnp/tools/cadical2/build/cadical",
+        "/scratch/atowell/pnp/tools/cadical/build/cadical",
         "/scratch/atowell/pnp/tools/cadical",
         shutil.which("cadical"),
     ])
