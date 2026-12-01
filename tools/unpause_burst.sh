@@ -27,10 +27,11 @@ LOG="$LEDGER/notes/unpause_burst.log"
 LOCKFILE="/tmp/pnp-lake.lock"
 CLONES=("$BASE/pequalnp-proofs" "$BASE/wt-2" "$BASE/wt-3")
 
-POLL_SEC=150
+POLL_SEC=120
 ONCE=0
 DRY_RUN=0
 FORECAST="${PNP_FORECAST:-}"
+ALLOW_DUP="${BURST_ALLOW_DUPLICATE:-0}"
 export PNP_MODEL="${PNP_MODEL:-gemini-4-neon}"
 
 while [ $# -gt 0 ]; do
@@ -46,7 +47,8 @@ done
 mkdir -p "$PRESOLVED" "$SUBMITTED_META" "$SUBMITTED_PROOFS" "$(dirname "$LOG")"
 log() { echo "$(date -u +%FT%TZ) [burst] $*" | tee -a "$LOG"; }
 
-# List pending presolved items sorted by descending points: "<points>\t<unit>\t<kind>\t<value_k>\t<meta_path>\t<lean_path>"
+# List pending presolved items sorted by descending priority, descending points, ascending size:
+# "<points>\t<unit>\t<kind>\t<value_k>\t<meta_path>\t<lean_path>\t<priority>"
 list_queue() {
   python3 - "$PRESOLVED" <<'PY'
 import glob, json, os, sys
@@ -60,6 +62,7 @@ for mp in sorted(glob.glob(os.path.join(d, "*.meta.json"))):
         continue
     unit = m.get("unit")
     pts = int(m.get("points") or 0)
+    prio = int(m.get("priority") or (1000 if m.get("uncontested") else 0))
     kind = m.get("kind") or "prove"
     vk = m.get("value_k")
     stem = mp[:-len(".meta.json")]
@@ -68,10 +71,10 @@ for mp in sorted(glob.glob(os.path.join(d, "*.meta.json"))):
         lf = os.path.join(d, lf)
     if not unit or not os.path.isfile(lf):
         continue
-    items.append((pts, os.path.getsize(lf), unit, kind, "" if vk is None else str(vk), mp, lf))
-items.sort(key=lambda x: (-x[0], x[1], x[2]))
-for pts, _, unit, kind, vk, mp, lf in items:
-    print(f"{pts}\t{unit}\t{kind}\t{vk}\t{mp}\t{lf}")
+    items.append((prio, pts, os.path.getsize(lf), unit, kind, "" if vk is None else str(vk), mp, lf))
+items.sort(key=lambda x: (-x[0], -x[1], x[2], x[3]))
+for prio, pts, _, unit, kind, vk, mp, lf in items:
+    print(f"{pts}\t{unit}\t{kind}\t{vk}\t{mp}\t{lf}\t{prio}")
 PY
 }
 
@@ -92,6 +95,37 @@ submit_one_slot() {
   local work="/tmp/pnp-swarm/burst/${unit}"
   mkdir -p "$work"
   cd "$clone"
+
+  # 0. Pre-flight GitHub PR race check (never open duplicates on already-merged or open-PR units)
+  local pr_state
+  pr_state="$(gh pr list --repo open-goat/pequalnp-proofs --state all --search "$unit in:title" --json number,state,title 2>/dev/null | python3 - "$unit" <<'PY'
+import json, sys
+u = sys.argv[1]
+try:
+    prs = [p for p in json.load(sys.stdin) if u in p.get("title", "")]
+except Exception:
+    print("UNKNOWN"); sys.exit(0)
+merged = [p["number"] for p in prs if p.get("state") == "MERGED"]
+opened = [p["number"] for p in prs if p.get("state") == "OPEN"]
+if merged:
+    print(f"MERGED {merged[0]}")
+elif opened:
+    print(f"OPEN {opened[0]}")
+else:
+    print("CLEAN")
+PY
+)"
+  case "$pr_state" in
+    MERGED\ *)
+      log "[$slot_name] SKIP $unit: already $pr_state — archiving"
+      mv "$meta" "$SUBMITTED_META/$(basename "$meta").merged" 2>/dev/null || true
+      return 1 ;;
+    OPEN\ *)
+      if [ "$ALLOW_DUP" != "1" ]; then
+        log "[$slot_name] SKIP $unit: rival PR $pr_state already open (0-PR rule)"
+        return 1
+      fi ;;
+  esac
 
   # Ensure clean detached upstream/main before leasing
   git checkout -q --detach upstream/main 2>/dev/null || true
@@ -186,8 +220,8 @@ submit_one_slot() {
 if [ "$DRY_RUN" = 1 ]; then
   read -r iss off pr_open <<< "$(check_issuing)"
   echo "Board status: issuing=$iss offerable_now=$off pr_open=$pr_open"
-  echo "Presolved queue (descending points):"
-  list_queue | awk -F'\t' '{printf "  %4sp  %-14s  %-6s  k=%-4s  %s\n", $1, $2, $3, ($4==""?"-":$4), $6}'
+  echo "Presolved queue (descending priority, descending points, ascending size):"
+  list_queue | awk -F'\t' '{printf "  P%-4s %4sp  %-14s  %-6s  k=%-4s  %s\n", $7, $1, $2, $3, ($4==""?"-":$4), $6}'
   exit 0
 fi
 
@@ -237,7 +271,7 @@ PY
     while [ ! -e "$PAUSEFLAG" ]; do
       local item
       item="$(pop_next)" || break
-      IFS=$'\t' read -r pts unit kind vk meta lean <<< "$item"
+      IFS=$'\t' read -r pts unit kind vk meta lean prio <<< "$item"
       submit_one_slot "$clone" "$pts" "$unit" "$kind" "$vk" "$meta" "$lean" || true
       # Check if desk paused again
       read -r iss _ _ <<< "$(check_issuing)"

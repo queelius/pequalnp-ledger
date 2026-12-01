@@ -71,8 +71,15 @@ Agent guide: `clab llms`.
 ## Credit and publicity
 
 Every submission carries the credit in `pnp-credit.env` (X and LinkedIn are the only fields the
-site shows) plus `PNP_MODEL`. Plan: archive the ledger on Zenodo for a DOI once it has accepted
-results; nothing is published without the owner's approval.
+site shows) plus `PNP_MODEL`.
+
+- **Standing rule (owner, 2026-12-01): Because of sniping, never wait to submit or publish.**
+  Submit verified, 0-PR proofs immediately once `tools/pnp.sh check` passes and the desk accepts
+  submissions (never delay waiting for extra review turns). Publish new Zenodo versions of the
+  existing concept DOI (`10.5281/zenodo.24694734`, updating `queelius/research-records`) as soon
+  as verified proofs and clean replay evidence are ready; never create a second concept record,
+  and always keep claims strictly accurate (separating upstream-merged proofs, newly proved 0-PR
+  theorems awaiting merge, and independent Lean 4 verifications).
 
 ## Setting up a clone
 
