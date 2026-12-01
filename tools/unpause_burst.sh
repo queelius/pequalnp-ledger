@@ -60,7 +60,7 @@ for mp in sorted(glob.glob(os.path.join(d, "*.meta.json"))):
     except Exception as e:
         print(f"WARN invalid meta {mp}: {e}", file=sys.stderr)
         continue
-    unit = m.get("unit")
+    unit = m.get("unit") or m.get("gap_id")
     pts = int(m.get("points") or 0)
     prio = int(m.get("priority") or (1000 if m.get("uncontested") else 0))
     kind = m.get("kind") or "prove"
