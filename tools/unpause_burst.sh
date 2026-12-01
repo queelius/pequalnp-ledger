@@ -211,28 +211,52 @@ while true; do
     continue
   fi
 
-  # Process queue in batches of up to 3 parallel slots (capacity 3)
-  idx=0
-  total="${#QUEUE[@]}"
-  while [ "$idx" -lt "$total" ]; do
-    pids=()
-    for slot in 0 1 2; do
-      [ "$idx" -lt "$total" ] || break
-      IFS=$'\t' read -r pts unit kind vk meta lean <<< "${QUEUE[$idx]}"
-      idx=$((idx + 1))
-      submit_one_slot "${CLONES[$slot]}" "$pts" "$unit" "$kind" "$vk" "$meta" "$lean" &
-      pids+=($!)
-      sleep 2  # space lease calls gently
+  # Dynamic 3-worker pool (capacity 3): fast slots immediately claim the next highest-point unit
+  QFILE="/tmp/pnp-swarm/burst/queue.tsv"
+  QLOCK="/tmp/pnp-swarm/burst/queue.lock"
+  PAUSEFLAG="/tmp/pnp-swarm/burst/paused.flag"
+  mkdir -p /tmp/pnp-swarm/burst
+  rm -f "$PAUSEFLAG"
+  printf '%s\n' "${QUEUE[@]}" > "$QFILE"
+
+  pop_next() {
+    flock "$QLOCK" python3 - "$QFILE" <<'PY'
+import sys
+p = sys.argv[1]
+lines = [l for l in open(p, encoding="utf-8").read().splitlines() if l.strip()]
+if not lines:
+    sys.exit(1)
+print(lines[0])
+open(p, "w", encoding="utf-8").write("\n".join(lines[1:]) + ("\n" if len(lines) > 1 else ""))
+PY
+  }
+
+  worker_loop() {
+    local clone="$1" stagger="$2"
+    sleep "$stagger"
+    while [ ! -e "$PAUSEFLAG" ]; do
+      local item
+      item="$(pop_next)" || break
+      IFS=$'\t' read -r pts unit kind vk meta lean <<< "$item"
+      submit_one_slot "$clone" "$pts" "$unit" "$kind" "$vk" "$meta" "$lean" || true
+      # Check if desk paused again
+      read -r iss _ _ <<< "$(check_issuing)"
+      if [ "$iss" = "paused" ]; then
+        log "Desk paused again mid-burst; signaling workers to stop."
+        touch "$PAUSEFLAG"
+        break
+      fi
+      sleep 2
     done
-    for pid in "${pids[@]}"; do
-      wait "$pid" || true
-    done
-    # Re-check if desk paused again mid-burst
-    read -r iss _ _ <<< "$(check_issuing)"
-    if [ "$iss" = "paused" ]; then
-      log "Desk paused again mid-burst; stopping burst and returning to watch."
-      break
-    fi
+  }
+
+  pids=()
+  for slot in 0 1 2; do
+    worker_loop "${CLONES[$slot]}" "$((slot * 2))" &
+    pids+=($!)
+  done
+  for pid in "${pids[@]}"; do
+    wait "$pid" || true
   done
 
   [ "$ONCE" = 1 ] && exit 0

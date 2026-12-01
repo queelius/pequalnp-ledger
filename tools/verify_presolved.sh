@@ -83,12 +83,14 @@ export ELAN_HOME=/scratch/atowell/pnp/elan
 export PATH="/scratch/atowell/pnp/elan/bin:\$PATH"
 WORKDIR="\$PWD"
 cd /scratch/atowell/pnp/pequalnp-proofs/lean || exit 1
+export LEAN_PATH="\$(lake env printenv LEAN_PATH)"
+LEAN_BIN="\$(lake env which lean)"
 while read -r stem; do
   [ -n "\$stem" ] || continue
   (
     f="\$WORKDIR/files/\$stem.lean"
     t0=\$(date +%s)
-    out=\$(timeout 300 lake env lean "\$f" 2>&1)
+    out=\$(timeout 600 "\$LEAN_BIN" -j 1 "\$f" 2>&1)
     rc=\$?
     dt=\$(( \$(date +%s) - t0 ))
     if [ \$rc -eq 0 ]; then
@@ -105,7 +107,7 @@ echo "=== VERIFY DONE ==="
 EOF
 chmod +x "$WORK/run.sh"
 
-JOB=$(cd "$WORK" && clab submit --project pequalnp --node cn19 --cpus "$CPUS" --ram 64 --est 15m --sync --json -- ./run.sh | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])')
+JOB=$(cd "$WORK" && clab submit --project pequalnp --node cn19 --cpus "$CPUS" --ram 64 --est 25m --sync --json -- ./run.sh | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])')
 echo "Submitted cn19 verification job: $JOB"
 
 while true; do

@@ -80,6 +80,46 @@ EOF
   [ -s "$f" ] && cp "$f" "$d/out.lean"
 }
 
+exactgen_clab() {  # unit_json dir -> dir/out.lean and dir/value_k on success
+  local rowjson=$1 d=$2 b=$2/exact
+  mkdir -p "$b"
+  cp "$T/exactgen.py" "$T/exact_dag.cpp" "$T/exact_template.py" "$b/"
+  cp "$rowjson" "$b/row.json"
+  cat > "$b/run.sh" <<EOF
+#!/bin/bash
+PY=python3
+if ! command -v python3 >/dev/null 2>&1; then
+  UV=/scratch/atowell/pnp/tools/uvbin/uv; command -v uv >/dev/null && UV=uv
+  export UV_CACHE_DIR=\${UV_CACHE_DIR:-/scratch/atowell/pnp/uvcache}
+  PY="\$UV run --quiet python"
+fi
+CAD=/scratch/atowell/pnp/tools/cadical2/build/cadical
+[ -x "\$CAD" ] || CAD=/scratch/atowell/pnp/tools/cadical/build/cadical
+timeout 360 \$PY exactgen.py --row-json row.json --out out.lean --meta-out meta.json --cadical "\$CAD" --node-limit 8000 --sat-timeout 120 2> err.txt
+rc=\$?
+echo "rc=\$rc"
+tail -5 err.txt
+echo finished
+EOF
+  chmod +x "$b/run.sh"
+  local job; job=$(cd "$b" && clab submit --project pequalnp --node "$NODE" --cpus 4 --ram 16 --est 10m --sync --json -- ./run.sh 2>/dev/null | python3 -c 'import json,sys;print(json.load(sys.stdin)["id"])') || return 1
+  log "  exactgen $job on $NODE"
+  until clab logs "$job" 2>/dev/null | grep -q "^finished"; do
+    sleep 10
+    st=$(clab status --json | python3 -c "import json,sys;print(next((j['status'] for j in json.load(sys.stdin)['jobs'] if j['id']=='$job'),'gone'))")
+    case $st in completed|failed|cancelled|gone) break;; esac
+  done
+  clab logs "$job" 2>/dev/null | grep -q "^rc=0" || { log "  exactgen fail: $(clab logs "$job" 2>/dev/null | grep -v '^\[clab' | tail -2 | tr '\n' ' ')"; return 1; }
+  clab pull "$job" out.lean -o "$b" > /dev/null 2>&1
+  clab pull "$job" meta.json -o "$b" > /dev/null 2>&1
+  local f m
+  f=$(find "$b" -name out.lean -newer "$b/run.sh" | head -1)
+  m=$(find "$b" -name meta.json -newer "$b/run.sh" | head -1)
+  [ -s "$f" ] && [ -s "$m" ] || return 1
+  cp "$f" "$d/out.lean"
+  python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["value_k"])' "$m" > "$d/value_k"
+}
+
 cd "$CLONE"
 while true; do
   [ -e "$WORK/STOP" ] && { log "STOP file: exiting"; exit 0; }
@@ -120,11 +160,13 @@ PY
     cp "$rel_file" "$d/skel.lean"
     mono7gen_clab "$d/skel.lean" "$name" "$d" && ok=1
   elif [ "$kk" = exact ]; then
-    # Placeholder hook: exactgen_clab will be wired here once @exact-builder finalizes exactgen.py CLI
-    if [ -x "$T/exactgen.py" ] && [ -e "$T/.exactgen_wired" ]; then
-      log "  exactgen dispatch placeholder"
-    else
-      log "  exactgen not yet wired into pipe.sh; releasing $u"
+    if exactgen_clab ".pnp/$u.json" "$d"; then
+      vk=$(cat "$d/value_k")
+      if [ -n "$vk" ] && tools/pnp.sh value "$u" "$vk" > "$d/value.log" 2>&1; then
+        ok=1
+      else
+        log "  pnp.sh value $u ${vk:-?} failed"
+      fi
     fi
   elif [ "$kk" = census ]; then
     cp "$rel_file" "$d/skel.lean"
