@@ -342,9 +342,12 @@ static DagProof run_dag(U128 mask, const std::vector<U128>& stock, U128 goal, in
     for (const auto& nd : nodes) out.forest.push_back({nd.parent, nd.token});
     for (auto& l : links) std::sort(l.begin(), l.end());
     out.links = std::move(links);
+    std::vector<std::pair<int, int>> hit_bds;
     for (size_t bi = 0; bi < bds.size(); ++bi) {
-        if (bound_hits[bi] > 0) out.used_bound_indices.push_back(bds[bi].sub_id);
+        if (bound_hits[bi] > 0) hit_bds.push_back({-bound_hits[bi], bds[bi].sub_id});
     }
+    std::sort(hit_bds.begin(), hit_bds.end());
+    for (const auto& hb : hit_bds) out.used_bound_indices.push_back(hb.second);
     return out;
 }
 

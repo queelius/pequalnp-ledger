@@ -397,7 +397,7 @@ def build_sat_cnf(n, T, S, use_not=True, sym=False, fix_last=True, rows=None):
     return nv, cls, (selA, selB, isOr, isNot), outs
 
 
-def solve_sat(n, T, S, use_not=True, sym=False, fix_last=True, rows=None, cadical=None, timeout=60, seed=0):
+def solve_sat(n, T, S, use_not=True, sym=False, fix_last=True, rows=None, cadical=None, timeout=60, seed=0, extra_flags=None):
     if S == 0:
         for i in range(n):
             if verify_circuit(n, [], i, T):
@@ -417,6 +417,8 @@ def solve_sat(n, T, S, use_not=True, sym=False, fix_last=True, rows=None, cadica
             cmd = [cadical, "-t", str(int(timeout))]
             if seed:
                 cmd.append(f"--seed={seed}")
+            if extra_flags:
+                cmd.extend(extra_flags)
             cmd.append(cnf_path)
             r = subprocess.run(
                 cmd,
@@ -468,10 +470,10 @@ def synthesize_witness(n, T, S, mono_kind, cadical=None, timeout=60):
         # Fast path: monotone circuit of size S-1 for ~T on boundary rows only, then 1 final NOT!
         T_neg = T ^ full_mask
         brows = monotone_boundary_rows(n, T_neg)
-        # Try 2 quick seeds before full timeout so lucky seeds finish in <5s!
-        for seed, t_lim in [(0, min(timeout, 25)), (1, min(timeout, 35)), (2, timeout)]:
+        # Try 3 diverse seeds/presets (--sat helps hard synthesis instances!)
+        for seed, t_lim, fl in [(0, min(timeout, 25), []), (1, min(timeout, 35), ["--sat"]), (2, timeout, ["--sat", "--walk=true"])]:
             res, rc = solve_sat(n, T_neg, S - 1, use_not=False, sym=False, fix_last=True,
-                                rows=brows, cadical=cadical, timeout=t_lim, seed=seed)
+                                rows=brows, cadical=cadical, timeout=t_lim, seed=seed, extra_flags=fl)
             if res is not None:
                 gates, out_w = res
                 gates = list(gates) + [("not", out_w, out_w)]
@@ -485,9 +487,9 @@ def synthesize_witness(n, T, S, mono_kind, cadical=None, timeout=60):
             return None, 0
     elif mono_kind == "mono":
         brows = monotone_boundary_rows(n, T)
-        for seed, t_lim in [(0, min(timeout, 25)), (1, min(timeout, 35)), (2, timeout)]:
+        for seed, t_lim, fl in [(0, min(timeout, 25), []), (1, min(timeout, 35), ["--sat"]), (2, timeout, ["--sat", "--walk=true"])]:
             res, rc = solve_sat(n, T, S, use_not=False, sym=False, fix_last=True,
-                                rows=brows, cadical=cadical, timeout=t_lim, seed=seed)
+                                rows=brows, cadical=cadical, timeout=t_lim, seed=seed, extra_flags=fl)
             if res is not None:
                 return res, 10
             if rc == 20:
