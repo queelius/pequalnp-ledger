@@ -68,9 +68,9 @@ for mp in sorted(glob.glob(os.path.join(d, "*.meta.json"))):
         lf = os.path.join(d, lf)
     if not unit or not os.path.isfile(lf):
         continue
-    items.append((pts, unit, kind, "" if vk is None else str(vk), mp, lf))
-items.sort(key=lambda x: (-x[0], x[1]))
-for pts, unit, kind, vk, mp, lf in items:
+    items.append((pts, os.path.getsize(lf), unit, kind, "" if vk is None else str(vk), mp, lf))
+items.sort(key=lambda x: (-x[0], x[1], x[2]))
+for pts, _, unit, kind, vk, mp, lf in items:
     print(f"{pts}\t{unit}\t{kind}\t{vk}\t{mp}\t{lf}")
 PY
 }
