@@ -195,6 +195,107 @@ steps:
     files: [proofs/submitted/L_meta_100309.lean]
     date: 2026-12-01
 
+  - step: L-lib-25511
+    kind: prove
+    statement: "At width four the pebble test passes on every graph with no triangle"
+    outcome: open
+    discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808
+    model: gemini-4-neon
+    method: >-
+      Width-4 Duplicator invariant: proper partial 3-colouring on 4 pebbles where every 3-pebble
+      triple with 3 distinct colours spans at least one edge; preserved on every move by
+      triangle-freeness (37.3 KB, cn19 Lean 4.36.0 9s, axioms propext/Classical.choice/Quot.sound,
+      0-PR/0-prior-Discussion earmark requested).
+    files: [proofs/earmark_dec05/L_lib_25511.lean]
+    date: 2026-12-05
+
+  - step: L-lib-25512
+    kind: prove
+    statement: "At every size from 11 on, some graph with no proper three-colouring passes the pebble test at width four"
+    outcome: open
+    discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808
+    model: gemini-4-neon
+    method: >-
+      Instantiates the 11-vertex Grötzsch graph mask m = 34903520977275493 with isolated vertices
+      above 10, proves triangle-freeness and threeCol n m = false for all n >= 11, and applies
+      the width-4 triangle-free Duplicator strategy (47.0 KB, cn19 Lean 4.36.0 9s, axioms
+      propext/Classical.choice/Quot.sound, 0-PR/0-prior-Discussion earmark requested).
+    files: [proofs/earmark_dec05/L_lib_25512.lean]
+    date: 2026-12-05
+
+  - step: L-lib-25516
+    kind: prove
+    statement: "At width five the pebble test fails on the 11-vertex graph of a 5-cycle with shadows and an apex"
+    outcome: open
+    discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808
+    model: gemini-4-neon
+    method: >-
+      Proves triangle-freeness of m = 34903520977275493 on Fin 11 and constructs an explicit
+      5-pebble Spoiler strategy pinning the apex and marching around the 5-cycle with shadow
+      queries to force a contradiction (35.5 KB, cn19 Lean 4.36.0 24s, axioms
+      propext/Classical.choice/Quot.sound, 0-PR/0-prior-Discussion earmark requested).
+    files: [proofs/earmark_dec05/L_lib_25516.lean]
+    date: 2026-12-05
+
+  - step: L-clb-516
+    kind: prove
+    statement: "Chain x_1, x_i -> x_(i+1), not x_N: for 2^t <= N the constant 1 is no combination of indicators of sub-cubes fixing <= t bits inside a violated clause"
+    outcome: open
+    discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808#discussioncomment-20169982
+    model: gemini-4-neon
+    method: >-
+      Inductive F-linear functional L(f) = L1(f(.,0)) - L1(L2(f(.,.))) + L2(f(1,.)) splitting
+      N = 2^t + (N - 2^t) with L(1) = 1 vanishing on every violating sub-cube indicator of width
+      <= t over any field F (16.3 KB, cn19 Lean 4.36.0 14s, axioms propext/Classical.choice/Quot.sound,
+      0-PR/0-prior-Discussion earmark requested).
+    files: [proofs/earmark_dec05/L_clb_516.lean]
+    date: 2026-12-05
+
+  - step: L-clb-508
+    kind: prove
+    statement: "Switched GF(2) equations of at most two unknowns each: no common solution has an AND/OR circuit of 4r + 2(2d+2)^3 clog2(2d+2) + d + 2 gates"
+    outcome: open
+    discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808#discussioncomment-20170107
+    model: gemini-4-neon
+    method: >-
+      Flip-equivariant double-cover graph on 2d+2 vertices with canonical min-component completeness,
+      plus explicit Monotone2 fan-in-2 AND/OR circuit computing reachability via clog2(2d+2) Boolean
+      matrix squarings within the exact gate bound (52.4 KB, cn19 Lean 4.36.0 15s, axioms
+      propext/Classical.choice/Quot.sound, 0-PR/0-prior-Discussion earmark requested).
+    files: [proofs/earmark_dec05/L_clb_508.lean]
+    date: 2026-12-05
+
+  - step: batch-2026-12-05-verified-archive
+    kind: prove
+    statement: "16 additional Dec 5 general theorems independently proved and verified in Lean 4.36.0 (not earmarked due to prior discussions or desk reservations)"
+    outcome: duplicate
+    model: gemini-4-neon
+    method: >-
+      All 16 files compiled cleanly on cn19 (Lean 4.36.0, upstream/main b549d305e06, standard
+      axioms [propext, Classical.choice, Quot.sound] only, byte-identical formal statements):
+      L-clb-474, L-clb-475, L-clb-514, L-lib-3443, L-lib-25478, L-lib-25487, L-lib-25488,
+      L-lib-25492, L-lib-25494, L-lib-25499, L-lib-25500, L-lib-25501, L-lib-25502, L-lib-25505,
+      L-lib-25518, L-lib-25519. Archived here for reproducibility; not submitted to avoid duplicating
+      prior reservations/discussions.
+    files:
+      - proofs/earmark_dec05/L_clb_474.lean
+      - proofs/earmark_dec05/L_clb_475.lean
+      - proofs/earmark_dec05/L_clb_514.lean
+      - proofs/earmark_dec05/L_lib_3443.lean
+      - proofs/earmark_dec05/L_lib_25478.lean
+      - proofs/earmark_dec05/L_lib_25487.lean
+      - proofs/earmark_dec05/L_lib_25488.lean
+      - proofs/earmark_dec05/L_lib_25492.lean
+      - proofs/earmark_dec05/L_lib_25494.lean
+      - proofs/earmark_dec05/L_lib_25499.lean
+      - proofs/earmark_dec05/L_lib_25500.lean
+      - proofs/earmark_dec05/L_lib_25501.lean
+      - proofs/earmark_dec05/L_lib_25502.lean
+      - proofs/earmark_dec05/L_lib_25505.lean
+      - proofs/earmark_dec05/L_lib_25518.lean
+      - proofs/earmark_dec05/L_lib_25519.lean
+    date: 2026-12-05
+
 # Reusable methods worth spinning off (candidates for a paper, package or Zenodo deposit):
 spinoffs:
   - name: exact-synthesis encoder for bipartite-table monotone circuits
