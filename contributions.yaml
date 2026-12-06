@@ -397,15 +397,17 @@ steps:
     kind: refute
     statement: "Refutation: 18-clause 17-variable NAE-SAT formula is not folded from any minimal list with fewer clauses"
     outcome: open
+    pr: https://github.com/open-goat/pequalnp-proofs/pull/215862
     discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808#discussioncomment-20178497
     model: gemini-4-neon
     method: >-
       Certifies minimal NAE-UNSAT via 18 bitmask witnesses forcing Cp.length = 18 and a clause
       bijection, proves every variable in Cp has degree >= 2 (preCount v <= degCl v / 2), certifies
       via 32 split-assignment witnesses that all (>=2, >=2) splits of 6 degree-4/5 variables are
-      NAE-SAT (preCount v <= 1), and derives 18 <= 17 (54.6 KB, pure PEqualNP.Defs, cn19 Lean
-      4.36.0 13s, axioms propext/Classical.choice/Quot.sound, 0-PR/0-prior-Discussion earmark).
-    files: [proofs/earmark_dec05/L_lib_25914.lean]
+      NAE-SAT (preCount v <= 1), and derives 18 <= 17 (54.6 KB, pure PEqualNP.Defs, verified via
+      check-lean.mjs refute -> ACCEPTED (refute), axioms propext/Classical.choice/Quot.sound,
+      leased hard 240 pts, PR #215862).
+    files: [proofs/submitted/L_lib_25914.lean, proofs/earmark_dec05/L_lib_25914.lean]
     date: 2026-12-06
 
   - step: L-clb-733
@@ -426,15 +428,16 @@ steps:
     kind: prove
     statement: "1 <= b, b+2 <= k, 2+2b4^c+(k-2-b) <= n: k-clique on n vertices decided by an and/or/maj output gate of F wires over fan-in-W gates: 2^(bc) <= 8F^2(W+2)"
     outcome: open
+    pr: https://github.com/open-goat/pequalnp-proofs/pull/215838
     discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808#discussioncomment-20179138
     model: gemini-4-neon
     method: >-
       Self-contained proof combining c = 0 non-constancy, explicit (2 + 2b*4^c)-vertex running-parity
       inner-product clique gadget + (k - 2 - b) universal apexes, Hadamard orthogonality + Lindsey's
       lemma, symmetric-gate rectangle decomposition (<= W + 1 disjoint-row rectangles), and
-      discriminator lemma with polynomial Cauchy-Schwarz (80 KB, cn19 Lean 4.36.0 26s, axioms
-      propext/Classical.choice/Quot.sound; weight 200 paused_dead on desk, earmark requested).
-    files: [proofs/earmark_dec05/L_clb_729.lean]
+      discriminator lemma with polynomial Cauchy-Schwarz (80 KB, Lean 4.36.0, axioms
+      propext/Classical.choice/Quot.sound; leased solid 84 pts / weight 200, PR #215838).
+    files: [proofs/submitted/L_clb_729.lean, proofs/earmark_dec05/L_clb_729.lean]
     date: 2026-12-06
 
   - step: L-clb-771
@@ -455,14 +458,15 @@ steps:
   - step: L-clb-775
     kind: prove
     statement: "A monotone phi from {0,1}^n to {0,1}^m with x <= z, x != z and as many ones in phi(x) as in phi(z) has phi(x) = phi(z)"
-    outcome: open
+    outcome: accepted
     pr: https://github.com/open-goat/pequalnp-proofs/pull/215829
     discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808#discussioncomment-20179464
     model: gemini-4-neon
     method: >-
       Converts (List.ofFn f).count true to (Finset.univ.filter (f j = true)).card and applies
       Finset.eq_of_subset_of_card_le to the true-coordinate sets of phi x and phi z (2.7 KB, pure
-      Mathlib, Lean 4.36.0, axioms propext/Classical.choice/Quot.sound, reserved weight 40, PR #215829).
+      Mathlib, Lean 4.36.0, axioms propext/Classical.choice/Quot.sound, reserved weight 40, PR #215829
+      ACCEPTED by pequalnp-lander-22 at base c5d3d57e4f).
     files: [proofs/submitted/L_clb_775.lean, proofs/earmark_dec05/L_clb_775.lean]
     date: 2026-12-06
 
@@ -493,6 +497,22 @@ steps:
       construction, and ftreeToCircuit compilation (91.9 KB, cn19 Lean 4.36.0, axioms
       propext/Classical.choice/Quot.sound, 0-PR/0-prior-Discussion earmark).
     files: [proofs/earmark_dec05/L_clb_777.lean]
+    date: 2026-12-06
+
+  - step: L-clb-779
+    kind: prove
+    statement: "A NOT-free formula N with L = size+1 leaves has one NOT-free circuit of at most L(9 + 2 clog2 depth) gates holding every raise N(x with x_i = 1)"
+    outcome: open
+    discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808#discussioncomment-20179969
+    model: gemini-4-neon
+    method: >-
+      Extracts wireTree t (L <= size + 1 leaves, D = depth), builds shared constTrue + bottom-up
+      orig wires (L gates), a doubling sparse table of 2^j-step path-ANDs over reversed tree paths
+      for j = 0 .. clog2 D - 1 (<= (2L - 1)(clog2 D - 1) gates, answering ancestor path-AND queries
+      in <= 1 gate via idempotent block overlap), and Steiner-compressed per-variable raise circuits
+      (<= 7 * t.occ i gates per i, summing to <= 7L), total <= L * (9 + 2 * clog2 D) (100.8 KB,
+      cn19 Lean 4.36.0, axioms propext/Classical.choice/Quot.sound, 0-PR/0-prior-Discussion earmark).
+    files: [proofs/earmark_dec05/L_clb_779.lean]
     date: 2026-12-06
 
   - step: batch-2026-12-05-verified-archive
