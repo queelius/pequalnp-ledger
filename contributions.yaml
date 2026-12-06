@@ -240,47 +240,91 @@ steps:
   - step: L-clb-516
     kind: prove
     statement: "Chain x_1, x_i -> x_(i+1), not x_N: for 2^t <= N the constant 1 is no combination of indicators of sub-cubes fixing <= t bits inside a violated clause"
-    outcome: open
+    outcome: accepted
+    pr: https://github.com/open-goat/pequalnp-proofs/pull/214873
     discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808#discussioncomment-20169982
     model: gemini-4-neon
     method: >-
       Inductive F-linear functional L(f) = L1(f(.,0)) - L1(L2(f(.,.))) + L2(f(1,.)) splitting
       N = 2^t + (N - 2^t) with L(1) = 1 vanishing on every violating sub-cube indicator of width
       <= t over any field F (16.3 KB, cn19 Lean 4.36.0 14s, axioms propext/Classical.choice/Quot.sound,
-      0-PR/0-prior-Discussion earmark requested).
-    files: [proofs/earmark_dec05/L_clb_516.lean]
-    date: 2026-12-05
+      reserved weight 200, PR #214873 ACCEPTED on upstream commit 989018e70b).
+    files: [proofs/submitted/L_clb_516.lean, proofs/earmark_dec05/L_clb_516.lean]
+    date: 2026-12-06
 
   - step: L-clb-508
     kind: prove
     statement: "Switched GF(2) equations of at most two unknowns each: no common solution has an AND/OR circuit of 4r + 2(2d+2)^3 clog2(2d+2) + d + 2 gates"
-    outcome: open
+    outcome: accepted
+    pr: https://github.com/open-goat/pequalnp-proofs/pull/214871
     discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808#discussioncomment-20170107
     model: gemini-4-neon
     method: >-
       Flip-equivariant double-cover graph on 2d+2 vertices with canonical min-component completeness,
       plus explicit Monotone2 fan-in-2 AND/OR circuit computing reachability via clog2(2d+2) Boolean
       matrix squarings within the exact gate bound (52.4 KB, cn19 Lean 4.36.0 15s, axioms
-      propext/Classical.choice/Quot.sound, 0-PR/0-prior-Discussion earmark requested).
-    files: [proofs/earmark_dec05/L_clb_508.lean]
-    date: 2026-12-05
+      propext/Classical.choice/Quot.sound, reserved weight 200, PR #214871 ACCEPTED on upstream commit 38961190f7).
+    files: [proofs/submitted/L_clb_508.lean, proofs/earmark_dec05/L_clb_508.lean]
+    date: 2026-12-06
+
+  - step: L-clb-519
+    kind: prove
+    statement: "Leaf gate on pairs: c^components maps keep a clause monochromatic; rejected maps <= sum over clauses; accepted k-sets <= C(R+1,2) C(q-2,k-2)"
+    outcome: open
+    discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808#discussioncomment-20170933
+    model: gemini-4-neon
+    method: >-
+      Component-quotient bijection, off-diagonal component-size edge and incident-vertex bounds,
+      GF(2) dual-functional existence for t notin span, and k-set edge-cover union bound (25.4 KB,
+      cn19 Lean 4.36.0 8s, axioms propext/Classical.choice/Quot.sound, 0-PR/0-prior-Discussion earmark requested).
+    files: [proofs/earmark_dec05/L_clb_519.lean]
+    date: 2026-12-06
+
+  - step: L-clb-302
+    kind: prove
+    statement: "A fixed suffix embeds each clique edge-count slice in the exact half-edge layer"
+    outcome: open
+    discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808#discussioncomment-20171226
+    model: gemini-4-neon
+    method: >-
+      Fixed suffix encoding a subgraph of K_{2n,2n,3n} on [n, 8n) containing all 5n edges (n, v)
+      for 3n <= v < 8n and hitting exact half-edge count 2n(8n-1), preserving r-cliques (r >= 4)
+      by 3-colouring pigeonhole (15.9 KB, cn19 Lean 4.36.0 9s, axioms propext/Classical.choice/Quot.sound,
+      0-PR/0-prior-Discussion earmark requested).
+    files: [proofs/earmark_dec05/L_clb_302.lean]
+    date: 2026-12-06
+
+  - step: L-clb-304
+    kind: prove
+    statement: "Exact half-edge monotone clique circuits transfer to a fixed edge-count slice with two extra gates"
+    outcome: open
+    discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808#discussioncomment-20171226
+    model: gemini-4-neon
+    method: >-
+      Uses the tripartite half-edge suffix with two constant gates (or [] = false, and [] = true)
+      and uniform wire remapping of the given Monotone2 circuit, adding exactly 2 gates (19.7 KB,
+      cn19 Lean 4.36.0 9s, axioms propext/Classical.choice/Quot.sound, 0-PR/0-prior-Discussion earmark requested).
+    files: [proofs/earmark_dec05/L_clb_304.lean]
+    date: 2026-12-06
 
   - step: batch-2026-12-05-verified-archive
     kind: prove
-    statement: "16 additional Dec 5 general theorems independently proved and verified in Lean 4.36.0 (not earmarked due to prior discussions or desk reservations)"
+    statement: "18 additional Dec 5-6 general theorems independently proved and verified in Lean 4.36.0 (not earmarked due to prior discussions or desk reservations)"
     outcome: duplicate
     model: gemini-4-neon
     method: >-
-      All 16 files compiled cleanly on cn19 (Lean 4.36.0, upstream/main b549d305e06, standard
+      All 18 files compiled cleanly on cn19 (Lean 4.36.0, upstream/main b549d305e06, standard
       axioms [propext, Classical.choice, Quot.sound] only, byte-identical formal statements):
-      L-clb-474, L-clb-475, L-clb-514, L-lib-3443, L-lib-25478, L-lib-25487, L-lib-25488,
-      L-lib-25492, L-lib-25494, L-lib-25499, L-lib-25500, L-lib-25501, L-lib-25502, L-lib-25505,
-      L-lib-25518, L-lib-25519. Archived here for reproducibility; not submitted to avoid duplicating
-      prior reservations/discussions.
+      L-clb-474, L-clb-475, L-clb-514, L-clb-534, L-clb-546, L-lib-3443, L-lib-25478, L-lib-25487,
+      L-lib-25488, L-lib-25492, L-lib-25494, L-lib-25499, L-lib-25500, L-lib-25501, L-lib-25502,
+      L-lib-25505, L-lib-25518, L-lib-25519. Archived here for reproducibility; not submitted to
+      avoid duplicating prior reservations/discussions.
     files:
       - proofs/earmark_dec05/L_clb_474.lean
       - proofs/earmark_dec05/L_clb_475.lean
       - proofs/earmark_dec05/L_clb_514.lean
+      - proofs/earmark_dec05/L_clb_534.lean
+      - proofs/earmark_dec05/L_clb_546.lean
       - proofs/earmark_dec05/L_lib_3443.lean
       - proofs/earmark_dec05/L_lib_25478.lean
       - proofs/earmark_dec05/L_lib_25487.lean
@@ -294,7 +338,7 @@ steps:
       - proofs/earmark_dec05/L_lib_25505.lean
       - proofs/earmark_dec05/L_lib_25518.lean
       - proofs/earmark_dec05/L_lib_25519.lean
-    date: 2026-12-05
+    date: 2026-12-06
 
 # Reusable methods worth spinning off (candidates for a paper, package or Zenodo deposit):
 spinoffs:
