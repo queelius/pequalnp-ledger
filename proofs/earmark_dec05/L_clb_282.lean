@@ -1,7 +1,7 @@
 import Mathlib
 import PEqualNP.Defs
 
-namespace L_clb_282_proof
+namespace PEqualNP.Outside.L_clb_282
 
 lemma two_mul_tri (m : ℕ) : 2 * (m * (m - 1) / 2) = m * (m - 1) := by
   have hev : Even (m * (m - 1)) := Nat.even_mul_pred_self m
@@ -92,9 +92,9 @@ lemma count_ofFn_eq_card_filter {N : ℕ} (x : Fin N → Bool) :
     rw [hcard, ih (fun i => x i.succ)]
     cases hx : x 0 <;> simp
 
-end L_clb_282_proof
+end PEqualNP.Outside.L_clb_282
 
-theorem L_clb_282 :
+theorem PEqualNP.Outside.L_clb_282 :
   ∀ (v k a b : ℕ), 2*b < v → 3 ≤ k → a < b → ∀ h : PEqualNP.CircuitLowerBounds.Circuit,
     (∀ x : Fin (v * (v - 1) / 2) → Bool, (List.ofFn x).count true = b → h.eval (List.ofFn x) = true) →
     let K := (fun (x : Fin (v * (v - 1) / 2) → Bool) => ∃ S : Finset (Fin v), S.card = k ∧ ∀ i ∈ S, ∀ j ∈ S, (i : ℕ) < (j : ℕ) → (List.ofFn x).getD ((j : ℕ) * ((j : ℕ) - 1) / 2 + (i : ℕ)) false = true)
@@ -108,7 +108,7 @@ theorem L_clb_282 :
     dsimp only [leaf]; have := r.isLt; split_ifs <;> omega
   let edgeIdx : (Fin b → Bool) → Fin b → Fin N := fun f r =>
     ⟨leaf f r * (leaf f r - 1) / 2, by
-      have hlt := L_clb_282_proof.edge_lt_choose2 (i := 0) (j := leaf f r) (v := v)
+      have hlt := PEqualNP.Outside.L_clb_282.edge_lt_choose2 (i := 0) (j := leaf f r) (v := v)
         (by have := hleaf_ge f r; omega) (hleaf_lt f r)
       simpa [N] using hlt⟩
   have hleaf_inj_r : ∀ f, Function.Injective (leaf f) := by
@@ -122,15 +122,15 @@ theorem L_clb_282 :
       congrArg Fin.val heq
     have hleq : leaf f r1 = leaf f r2 := by
       rcases lt_trichotomy (leaf f r1) (leaf f r2) with hlt | heq' | hgt
-      · exact absurd hval (ne_of_lt (L_clb_282_proof.tri_strictMono (hleaf_ge f r1) hlt))
+      · exact absurd hval (ne_of_lt (PEqualNP.Outside.L_clb_282.tri_strictMono (hleaf_ge f r1) hlt))
       · exact heq'
-      · exact absurd hval.symm (ne_of_lt (L_clb_282_proof.tri_strictMono (hleaf_ge f r2) hgt))
+      · exact absurd hval.symm (ne_of_lt (PEqualNP.Outside.L_clb_282.tri_strictMono (hleaf_ge f r2) hgt))
     exact hleaf_inj_r f hleq
   let star : (Fin b → Bool) → Fin N → Bool := fun f e =>
     decide (∃ r : Fin b, edgeIdx f r = e)
   have hstar_count : ∀ f, (List.ofFn (star f)).count true = b := by
     intro f
-    rw [L_clb_282_proof.count_ofFn_eq_card_filter]
+    rw [PEqualNP.Outside.L_clb_282.count_ofFn_eq_card_filter]
     have hfilt : Finset.univ.filter (fun e : Fin N => star f e = true) =
         Finset.univ.image (edgeIdx f) := by
       ext e
@@ -164,14 +164,14 @@ theorem L_clb_282 :
     rcases hpair with ⟨i, j, hiS, hjS, hi0, hij⟩
     have hget := hSedge i hiS j hjS hij
     have hltN : j.val * (j.val - 1) / 2 + i.val < N :=
-      L_clb_282_proof.edge_lt_choose2 hij j.isLt
+      PEqualNP.Outside.L_clb_282.edge_lt_choose2 hij j.isLt
     have hlen : (List.ofFn (star f)).length = N := List.length_ofFn
     rw [List.getD_eq_getElem _ _ (by omega), List.getElem_ofFn] at hget
     simp only [star, decide_eq_true_eq] at hget
     rcases hget with ⟨r, hr⟩
     have hval : leaf f r * (leaf f r - 1) / 2 = j.val * (j.val - 1) / 2 + i.val :=
       congrArg Fin.val hr
-    exact L_clb_282_proof.tri_ne_edge hi0 hij hval
+    exact PEqualNP.Outside.L_clb_282.tri_ne_edge hi0 hij hval
   have hstar_bad : ∀ f, bad (star f) := by
     intro f
     refine ⟨?_, ?_, hstar_noK f, hacc (star f) (hstar_count f)⟩
@@ -186,9 +186,9 @@ theorem L_clb_282 :
       simp only [A, B, Finset.mem_filter, Finset.mem_univ, true_and] at he ⊢
       exact hle e he
     have hAcard : A.card = b := by
-      rw [← L_clb_282_proof.count_ofFn_eq_card_filter, hstar_count f]
+      rw [← PEqualNP.Outside.L_clb_282.count_ofFn_eq_card_filter, hstar_count f]
     have hBcard : B.card ≤ b := by
-      rw [← L_clb_282_proof.count_ofFn_eq_card_filter]; exact hz.2.1
+      rw [← PEqualNP.Outside.L_clb_282.count_ofFn_eq_card_filter]; exact hz.2.1
     have heqAB : A = B := Finset.eq_of_subset_of_card_le hAB (by omega)
     funext e
     have hmem : e ∈ A ↔ e ∈ B := by rw [heqAB]
@@ -208,9 +208,9 @@ theorem L_clb_282 :
       congrArg Fin.val hr'
     have hleq : leaf f2 r' = leaf f1 r := by
       rcases lt_trichotomy (leaf f2 r') (leaf f1 r) with hlt | heq' | hgt
-      · exact absurd hval (ne_of_lt (L_clb_282_proof.tri_strictMono (hleaf_ge f2 r') hlt))
+      · exact absurd hval (ne_of_lt (PEqualNP.Outside.L_clb_282.tri_strictMono (hleaf_ge f2 r') hlt))
       · exact heq'
-      · exact absurd hval.symm (ne_of_lt (L_clb_282_proof.tri_strictMono (hleaf_ge f1 r) hgt))
+      · exact absurd hval.symm (ne_of_lt (PEqualNP.Outside.L_clb_282.tri_strictMono (hleaf_ge f1 r) hgt))
     dsimp only [leaf] at hleq
     have hr_eq : r' = r := Fin.ext (by split_ifs at hleq <;> omega)
     subst hr_eq

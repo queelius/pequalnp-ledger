@@ -1,7 +1,7 @@
 import Mathlib
 import PEqualNP.Defs
 
-namespace L_clb_284_proof
+namespace PEqualNP.Outside.L_clb_284
 
 open PEqualNP.CircuitLowerBounds PEqualNP.MetaComplexity
 
@@ -376,9 +376,9 @@ lemma pair_edge_inj {i1 j1 i2 j2 : ℕ} (h1 : i1 < j1) (h2 : i2 < j2)
       omega
   subst hj; exact ⟨by omega, rfl⟩
 
-end L_clb_284_proof
+end PEqualNP.Outside.L_clb_284
 
-theorem L_clb_284 :
+theorem PEqualNP.Outside.L_clb_284 :
   ∀ (v k a w : ℕ) (h : PEqualNP.CircuitLowerBounds.Circuit), PEqualNP.MetaComplexity.Monotone2 h → k*(k-1)/2 ≤ a →
     let K := (fun (x : Fin (v * (v - 1) / 2) → Bool) => ∃ S : Finset (Fin v), S.card = k ∧ ∀ i ∈ S, ∀ j ∈ S, (i : ℕ) < (j : ℕ) → (List.ofFn x).getD ((j : ℕ) * ((j : ℕ) - 1) / 2 + (i : ℕ)) false = true)
     let wt := fun x : Fin (v * (v - 1) / 2) → Bool => (List.ofFn x).count true
@@ -391,11 +391,11 @@ theorem L_clb_284 :
     ∀ x, a ≤ wt x → wt x ≤ a+w → (C.eval (List.ofFn x) = true ↔ K x) := by
   intro v k a w h hh hka K wt bad hlayer ds hds_mono hds_yes hds_sep
   let N := v * (v - 1) / 2
-  refine ⟨L_clb_284_proof.andList N h ds,
-    L_clb_284_proof.andList_mono N h ds hh hds_mono,
-    L_clb_284_proof.andList_size N h ds, ?_⟩
+  refine ⟨PEqualNP.Outside.L_clb_284.andList N h ds,
+    PEqualNP.Outside.L_clb_284.andList_mono N h ds hh hds_mono,
+    PEqualNP.Outside.L_clb_284.andList_size N h ds, ?_⟩
   intro x hax hxw
-  rw [L_clb_284_proof.andList_eval N h ds (List.ofFn x) List.length_ofFn]
+  rw [PEqualNP.Outside.L_clb_284.andList_eval N h ds (List.ofFn x) List.length_ofFn]
   have hofFn_mono : ∀ {x1 x2 : Fin N → Bool}, (∀ e, x1 e = true → x2 e = true) →
       ∀ i, (List.ofFn x1).getD i false = true → (List.ofFn x2).getD i false = true := by
     intro x1 x2 hle i hi
@@ -432,7 +432,7 @@ theorem L_clb_284 :
           simp only [Ay, Az, Finset.mem_filter, Finset.mem_univ, true_and] at he ⊢
           exact hyz e he
         have hcard : Az.card ≤ Ay.card := by
-          simpa [wt, Ay, Az, L_clb_284_proof.count_ofFn_eq_card_filter] using hwt_le
+          simpa [wt, Ay, Az, PEqualNP.Outside.L_clb_284.count_ofFn_eq_card_filter] using hwt_le
         have heqA : Ay = Az := Finset.eq_of_subset_of_card_le hsub hcard
         funext e
         have hmem : e ∈ Ay ↔ e ∈ Az := by rw [heqA]
@@ -441,7 +441,7 @@ theorem L_clb_284 :
       rcases hds_sep y hbady hymax with ⟨d, hd_mem, hd_false⟩
       have hd_true : d.eval (List.ofFn x) = true := hdsx d hd_mem
       have hd_y : d.eval (List.ofFn y) = true :=
-        L_clb_284_proof.eval_mono (hds_mono d hd_mem) (by simp) (hofFn_mono hxy) hd_true
+        PEqualNP.Outside.L_clb_284.eval_mono (hds_mono d hd_mem) (by simp) (hofFn_mono hxy) hd_true
       rw [hd_false] at hd_y
       cases hd_y
   · intro hKx
@@ -454,7 +454,7 @@ theorem L_clb_284 :
         (fun p => ⟨p.1.2.val * (p.1.2.val - 1) / 2 + p.1.1.val, by
           have hp := p.2
           simp only [Finset.mem_filter, Finset.mem_product] at hp
-          exact L_clb_284_proof.edge_lt_choose2 hp.2 p.1.2.isLt⟩)
+          exact PEqualNP.Outside.L_clb_284.edge_lt_choose2 hp.2 p.1.2.isLt⟩)
     have hEs_sub : Es ⊆ Ex := by
       intro e he
       simp only [Es, Finset.mem_image, Finset.mem_attach, true_and, Subtype.exists] at he
@@ -462,7 +462,7 @@ theorem L_clb_284 :
       simp only [Finset.mem_filter, Finset.mem_product] at hp
       have hget := hSedge i hp.1.1 j hp.1.2 hp.2
       have hltN : j.val * (j.val - 1) / 2 + i.val < N :=
-        L_clb_284_proof.edge_lt_choose2 hp.2 j.isLt
+        PEqualNP.Outside.L_clb_284.edge_lt_choose2 hp.2 j.isLt
       rw [List.getD_eq_getElem _ _ (by rw [List.length_ofFn]; exact hltN), List.getElem_ofFn] at hget
       simp only [Ex, Finset.mem_filter, Finset.mem_univ, true_and]
       exact hget
@@ -517,7 +517,7 @@ theorem L_clb_284 :
         _ = ((S ×ˢ S).filter (fun p => p.1.val < p.2.val)).card := Finset.card_attach
         _ = k * (k - 1) / 2 := hpairs_card
     have hEx_card : a ≤ Ex.card := by
-      simpa [wt, Ex, L_clb_284_proof.count_ofFn_eq_card_filter] using hax
+      simpa [wt, Ex, PEqualNP.Outside.L_clb_284.count_ofFn_eq_card_filter] using hax
     have hdiff_le : a - Es.card ≤ (Ex \ Es).card := by
       rw [Finset.card_sdiff, Finset.inter_eq_left.mpr hEs_sub]; omega
     rcases Finset.exists_subset_card_eq hdiff_le with ⟨R, hRsub, hRcard⟩
@@ -535,7 +535,7 @@ theorem L_clb_284 :
       simpa [Ex] using this
     have hx0_wt : wt x0 = a := by
       dsimp only [wt]
-      rw [L_clb_284_proof.count_ofFn_eq_card_filter]
+      rw [PEqualNP.Outside.L_clb_284.count_ofFn_eq_card_filter]
       have hfilt : Finset.univ.filter (fun e : Fin N => x0 e = true) = E0 := by
         ext e; simp [x0]
       rw [hfilt, hE0_card]
@@ -543,11 +543,11 @@ theorem L_clb_284 :
       refine ⟨S, hScard, ?_⟩
       intro i hi j hj hij
       have hltN : j.val * (j.val - 1) / 2 + i.val < N :=
-        L_clb_284_proof.edge_lt_choose2 hij j.isLt
+        PEqualNP.Outside.L_clb_284.edge_lt_choose2 hij j.isLt
       rw [List.getD_eq_getElem _ _ (by rw [List.length_ofFn]; exact hltN), List.getElem_ofFn]
       simp only [x0, decide_eq_true_eq]
       apply Finset.mem_union_left
       simp only [Es, Finset.mem_image, Finset.mem_attach, true_and, Subtype.exists]
       exact ⟨(i, j), by simp only [Finset.mem_filter, Finset.mem_product]; exact ⟨⟨hi, hj⟩, hij⟩, rfl⟩
     have hhx0 : h.eval (List.ofFn x0) = true := (hlayer x0 hx0_wt).mpr hx0_K
-    exact L_clb_284_proof.eval_mono hh (by simp [N]) (hofFn_mono hx0_le) hhx0
+    exact PEqualNP.Outside.L_clb_284.eval_mono hh (by simp [N]) (hofFn_mono hx0_le) hhx0

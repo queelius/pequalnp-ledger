@@ -1,7 +1,7 @@
 import Mathlib
 import PEqualNP.Defs
 
-namespace L_lib_25649_proof
+namespace PEqualNP.Outside.L_lib_25649
 
 def deg {n m : Nat} (l r : Fin m → Fin n) (v : Fin n) : Nat :=
   (Finset.univ.filter (fun e : Fin m => l e = v ∨ r e = v)).card
@@ -425,9 +425,9 @@ lemma even_card_of_fpf_invol {α : Type} [DecidableEq α] (S : Finset α)
         (fun z hz => hne z (hsub hz)) rfl
       omega
 
-end L_lib_25649_proof
+end PEqualNP.Outside.L_lib_25649
 
-theorem L_lib_25649 :
+theorem PEqualNP.Outside.L_lib_25649 :
   letI : ∀ P : Prop, Decidable P := Classical.propDecidable
   ∀ (n m : Nat) (l r : Fin m → Fin n) (p : Fin n → Fin 2), (∀ e, l e ≠ r e) →
     let deg := fun v => (Finset.univ.filter (fun e => l e = v ∨ r e = v)).card
@@ -458,38 +458,38 @@ theorem L_lib_25649 :
   classical
   intro n m l r p hlr
   dsimp only
-  letI := L_lib_25649_proof.instFintypeNode n m l r p
-  let s := Fintype.card (L_lib_25649_proof.Node n m l r p)
-  let eqN : L_lib_25649_proof.Node n m l r p ≃ Fin s := Fintype.equivFin _
+  letI := PEqualNP.Outside.L_lib_25649.instFintypeNode n m l r p
+  let s := Fintype.card (PEqualNP.Outside.L_lib_25649.Node n m l r p)
+  let eqN : PEqualNP.Outside.L_lib_25649.Node n m l r p ≃ Fin s := Fintype.equivFin _
   refine ⟨s,
-    fun x y => L_lib_25649_proof.labNode l r p (eqN.symm x) (eqN.symm y),
+    fun x y => PEqualNP.Outside.L_lib_25649.labNode l r p (eqN.symm x) (eqN.symm y),
     fun e => eqN (.tok e),
-    fun x => L_lib_25649_proof.ownerNode (eqN.symm x),
+    fun x => PEqualNP.Outside.L_lib_25649.ownerNode (eqN.symm x),
     ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact L_lib_25649_proof.card_node_le l r p hlr
+  · exact PEqualNP.Outside.L_lib_25649.card_node_le l r p hlr
   · intro e1 e2 heq
     have h1 := eqN.injective heq
     cases h1; rfl
   · intro e
-    simp [L_lib_25649_proof.ownerNode]
+    simp [PEqualNP.Outside.L_lib_25649.ownerNode]
   · intro x y
-    exact L_lib_25649_proof.labNode_symm l r p _ _
+    exact PEqualNP.Outside.L_lib_25649.labNode_symm l r p _ _
   · intro x
-    exact L_lib_25649_proof.labNode_refl l r p _
+    exact PEqualNP.Outside.L_lib_25649.labNode_refl l r p _
   · have hsymm : ∀ x y : Fin s,
-        (L_lib_25649_proof.labNode l r p (eqN.symm x) (eqN.symm y) ≠ Sum.inl false) ↔
-        (L_lib_25649_proof.labNode l r p (eqN.symm y) (eqN.symm x) ≠ Sum.inl false) := by
-      intro x y; rw [L_lib_25649_proof.labNode_symm]
+        (PEqualNP.Outside.L_lib_25649.labNode l r p (eqN.symm x) (eqN.symm y) ≠ Sum.inl false) ↔
+        (PEqualNP.Outside.L_lib_25649.labNode l r p (eqN.symm y) (eqN.symm x) ≠ Sum.inl false) := by
+      intro x y; rw [PEqualNP.Outside.L_lib_25649.labNode_symm]
     have hirrefl : ∀ x : Fin s,
-        ¬ (L_lib_25649_proof.labNode l r p (eqN.symm x) (eqN.symm x) ≠ Sum.inl false) := by
-      intro x; rw [L_lib_25649_proof.labNode_refl]; exact not_not.mpr rfl
-    have h2 := L_lib_25649_proof.card_lt_pair_of_symm
-      (fun x y : Fin s => L_lib_25649_proof.labNode l r p (eqN.symm x) (eqN.symm y) ≠ Sum.inl false)
+        ¬ (PEqualNP.Outside.L_lib_25649.labNode l r p (eqN.symm x) (eqN.symm x) ≠ Sum.inl false) := by
+      intro x; rw [PEqualNP.Outside.L_lib_25649.labNode_refl]; exact not_not.mpr rfl
+    have h2 := PEqualNP.Outside.L_lib_25649.card_lt_pair_of_symm
+      (fun x y : Fin s => PEqualNP.Outside.L_lib_25649.labNode l r p (eqN.symm x) (eqN.symm y) ≠ Sum.inl false)
       hsymm hirrefl
     have hbij : (Finset.univ.filter (fun z : Fin s × Fin s =>
-        L_lib_25649_proof.labNode l r p (eqN.symm z.1) (eqN.symm z.2) ≠ Sum.inl false)).card =
-        (Finset.univ.filter (fun z : L_lib_25649_proof.Node n m l r p × L_lib_25649_proof.Node n m l r p =>
-        L_lib_25649_proof.labNode l r p z.1 z.2 ≠ Sum.inl false)).card := by
+        PEqualNP.Outside.L_lib_25649.labNode l r p (eqN.symm z.1) (eqN.symm z.2) ≠ Sum.inl false)).card =
+        (Finset.univ.filter (fun z : PEqualNP.Outside.L_lib_25649.Node n m l r p × PEqualNP.Outside.L_lib_25649.Node n m l r p =>
+        PEqualNP.Outside.L_lib_25649.labNode l r p z.1 z.2 ≠ Sum.inl false)).card := by
       refine Finset.card_bij (fun z _ => (eqN.symm z.1, eqN.symm z.2)) ?_ ?_ ?_
       · intro z hz; simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hz ⊢; exact hz
       · intro z1 _ z2 _ heq
@@ -498,46 +498,46 @@ theorem L_lib_25649 :
       · intro z hz
         simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hz ⊢
         exact ⟨(eqN z.1, eqN z.2), by simpa using hz, by simp⟩
-    have hbound := L_lib_25649_proof.active_ordered_card_le l r p
+    have hbound := PEqualNP.Outside.L_lib_25649.active_ordered_card_le l r p
     have hfin : (Finset.univ.filter (fun z : Fin s × Fin s =>
         z.1.val < z.2.val ∧
-        L_lib_25649_proof.labNode l r p (eqN.symm z.1) (eqN.symm z.2) ≠ Sum.inl false)).card ≤
-        (∑ v : Fin n, L_lib_25649_proof.deg l r v * (L_lib_25649_proof.deg l r v + 1)) + n := by
+        PEqualNP.Outside.L_lib_25649.labNode l r p (eqN.symm z.1) (eqN.symm z.2) ≠ Sum.inl false)).card ≤
+        (∑ v : Fin n, PEqualNP.Outside.L_lib_25649.deg l r v * (PEqualNP.Outside.L_lib_25649.deg l r v + 1)) + n := by
       omega
     have hfin' : (Finset.univ.filter (fun z : Fin s × Fin s =>
         z.1.val < z.2.val ∧
-        L_lib_25649_proof.labNode l r p (eqN.symm z.1) (eqN.symm z.2) ≠ Sum.inl false)).card ≤
-        (∑ v : Fin n, L_lib_25649_proof.deg l r v * (L_lib_25649_proof.deg l r v + 1)) + m + 2 * n := by
+        PEqualNP.Outside.L_lib_25649.labNode l r p (eqN.symm z.1) (eqN.symm z.2) ≠ Sum.inl false)).card ≤
+        (∑ v : Fin n, PEqualNP.Outside.L_lib_25649.deg l r v * (PEqualNP.Outside.L_lib_25649.deg l r v + 1)) + m + 2 * n := by
       omega
     convert hfin' using 2
     · apply Finset.filter_congr_decidable
     · congr 1
       apply Finset.sum_congr rfl; intro v _
       have hd : (@Finset.filter (Fin m) (fun e => l e = v ∨ r e = v)
-          (fun _ => Classical.propDecidable _) Finset.univ).card = L_lib_25649_proof.deg l r v := by
-        unfold L_lib_25649_proof.deg; congr 1; ext e
+          (fun _ => Classical.propDecidable _) Finset.univ).card = PEqualNP.Outside.L_lib_25649.deg l r v := by
+        unfold PEqualNP.Outside.L_lib_25649.deg; congr 1; ext e
         simp only [Finset.mem_filter, Finset.mem_univ, true_and]
       rw [hd]
   · intro L
     dsimp only
-    let enNode : L_lib_25649_proof.Node n m l r p → L_lib_25649_proof.Node n m l r p → Prop :=
+    let enNode : PEqualNP.Outside.L_lib_25649.Node n m l r p → PEqualNP.Outside.L_lib_25649.Node n m l r p → Prop :=
       fun x y => Sum.elim (fun b => b = true)
         (fun q : Fin n × Finset (Fin 3) => ∃ h ∈ q.2, L q.1 h = true)
-        (L_lib_25649_proof.labNode l r p x y)
+        (PEqualNP.Outside.L_lib_25649.labNode l r p x y)
     have hen_tok : ∀ e y, enNode (.tok e) y →
-        ∃ v j, y = .port v j ∧ (l e = v ∨ r e = v) ∧ j.val < L_lib_25649_proof.dEff l r p v ∧
-          ∃ b : Nat, b ≤ L_lib_25649_proof.deg l r v ∧ b % 2 = (p v).val ∧
-            L v (Fin.ofNat 3 (2 * b) - Fin.ofNat 3 (L_lib_25649_proof.deg l r v)) = true ∧ j.val < b := by
+        ∃ v j, y = .port v j ∧ (l e = v ∨ r e = v) ∧ j.val < PEqualNP.Outside.L_lib_25649.dEff l r p v ∧
+          ∃ b : Nat, b ≤ PEqualNP.Outside.L_lib_25649.deg l r v ∧ b % 2 = (p v).val ∧
+            L v (Fin.ofNat 3 (2 * b) - Fin.ofNat 3 (PEqualNP.Outside.L_lib_25649.deg l r v)) = true ∧ j.val < b := by
       intro e y hy
       cases y with
-      | tok _ => simp [enNode, L_lib_25649_proof.labNode] at hy
-      | chk _ _ => simp [enNode, L_lib_25649_proof.labNode] at hy
-      | aux _ _ => simp [enNode, L_lib_25649_proof.labNode] at hy
+      | tok _ => simp [enNode, PEqualNP.Outside.L_lib_25649.labNode] at hy
+      | chk _ _ => simp [enNode, PEqualNP.Outside.L_lib_25649.labNode] at hy
+      | aux _ _ => simp [enNode, PEqualNP.Outside.L_lib_25649.labNode] at hy
       | port v j =>
-        simp only [enNode, L_lib_25649_proof.labNode] at hy
+        simp only [enNode, PEqualNP.Outside.L_lib_25649.labNode] at hy
         split_ifs at hy with hc
         · simp only [Sum.elim_inr] at hy
-          rw [L_lib_25649_proof.mem_colorSet_iff] at hy
+          rw [PEqualNP.Outside.L_lib_25649.mem_colorSet_iff] at hy
           exact ⟨v, j, rfl, hc.1, hc.2, hy⟩
         · simp at hy
     constructor
@@ -545,14 +545,14 @@ theorem L_lib_25649 :
       have he := (hf (eqN (.tok e))).2
       have hy : enNode (.tok e) (eqN.symm (f (eqN (.tok e)))) := by simpa [enNode] using he
       rcases hen_tok e _ hy with ⟨v, j, hport, hlr_v, _, _⟩
-      rw [hport]; simp only [L_lib_25649_proof.ownerNode]
+      rw [hport]; simp only [PEqualNP.Outside.L_lib_25649.ownerNode]
       rcases hlr_v with rfl | rfl
       · exact Or.inl rfl
       · exact Or.inr rfl
     · intro dir
       let okV : Fin n → Nat → Prop := fun v k =>
-        k ≤ L_lib_25649_proof.deg l r v ∧ k % 2 = (p v).val ∧
-        L v (Fin.ofNat 3 (2 * k) - Fin.ofNat 3 (L_lib_25649_proof.deg l r v)) = true
+        k ≤ PEqualNP.Outside.L_lib_25649.deg l r v ∧ k % 2 = (p v).val ∧
+        L v (Fin.ofNat 3 (2 * k) - Fin.ofNat 3 (PEqualNP.Outside.L_lib_25649.deg l r v)) = true
       let cntV : Fin n → Nat := fun v =>
         (Finset.univ.filter (fun e : Fin m => (if dir e then l e else r e) = v)).card
       have hite : ∀ e : Fin m,
@@ -567,39 +567,39 @@ theorem L_lib_25649 :
         simp only [Finset.mem_filter, Finset.mem_univ, true_and, hite]
       have hdeg_stmt : ∀ v : Fin n,
           (@Finset.filter (Fin m) (fun e => l e = v ∨ r e = v)
-            (fun _ => Classical.propDecidable _) Finset.univ).card = L_lib_25649_proof.deg l r v := by
-        intro v; unfold L_lib_25649_proof.deg; congr 1; ext e
+            (fun _ => Classical.propDecidable _) Finset.univ).card = PEqualNP.Outside.L_lib_25649.deg l r v := by
+        intro v; unfold PEqualNP.Outside.L_lib_25649.deg; congr 1; ext e
         simp only [Finset.mem_filter, Finset.mem_univ, true_and]
       constructor
       · intro hcond
         simp_rw [hcnt_stmt, hdeg_stmt] at hcond
         -- Build fNode directly!
-        have hcnt_le_deg : ∀ v, cntV v ≤ L_lib_25649_proof.deg l r v := by
+        have hcnt_le_deg : ∀ v, cntV v ≤ PEqualNP.Outside.L_lib_25649.deg l r v := by
           intro v; apply Finset.card_le_card; intro e he
           simp only [Finset.mem_filter, Finset.mem_univ, true_and] at he ⊢
           split_ifs at he
           · exact Or.inl he
           · exact Or.inr he
-        have hcnt_le_dEff : ∀ v, cntV v ≤ L_lib_25649_proof.dEff l r p v := by
+        have hcnt_le_dEff : ∀ v, cntV v ≤ PEqualNP.Outside.L_lib_25649.dEff l r p v := by
           intro v
           have hc := hcnt_le_deg v
           have hp := (hcond v).1
-          unfold L_lib_25649_proof.dEff L_lib_25649_proof.needAux
+          unfold PEqualNP.Outside.L_lib_25649.dEff PEqualNP.Outside.L_lib_25649.needAux
           split_ifs with hna
           · omega
           · exact hc
-        have hdEff_par : ∀ v, L_lib_25649_proof.dEff l r p v % 2 = (p v).val := by
+        have hdEff_par : ∀ v, PEqualNP.Outside.L_lib_25649.dEff l r p v % 2 = (p v).val := by
           intro v
-          apply L_lib_25649_proof.dEff_parity
+          apply PEqualNP.Outside.L_lib_25649.dEff_parity
           rcases (hcond v).2 with ⟨a, _, ha, _, _, _⟩
-          by_cases hd0 : L_lib_25649_proof.deg l r v = 0
+          by_cases hd0 : PEqualNP.Outside.L_lib_25649.deg l r v = 0
           · right; have := ha.1; have := ha.2.1; omega
           · left; omega
         -- Equivalence between incoming edges at v and Fin (cntV v)
         let incV (v : Fin n) := Finset.univ.filter (fun e : Fin m => (if dir e then l e else r e) = v)
         let idxV (v : Fin n) : {e : Fin m // e ∈ incV v} ≃ Fin (cntV v) :=
           (Fintype.equivFinOfCardEq (by rw [Fintype.card_coe]))
-        let fNode : L_lib_25649_proof.Node n m l r p → L_lib_25649_proof.Node n m l r p := fun x =>
+        let fNode : PEqualNP.Outside.L_lib_25649.Node n m l r p → PEqualNP.Outside.L_lib_25649.Node n m l r p := fun x =>
           match x with
           | .tok e =>
             let v := if dir e then l e else r e
@@ -609,19 +609,19 @@ theorem L_lib_25649 :
           | .port v j =>
             if hj : j.val < cntV v then
               .tok ((idxV v).symm ⟨j.val, hj⟩).1
-            else if hj' : j.val < L_lib_25649_proof.dEff l r p v then
+            else if hj' : j.val < PEqualNP.Outside.L_lib_25649.dEff l r p v then
               if hjp : j.val % 2 = (p v).val then
-                .port v ⟨j.val + 1, lt_of_lt_of_le (by have := hdEff_par v; omega) (L_lib_25649_proof.dEff_le_deg l r p v)⟩
+                .port v ⟨j.val + 1, lt_of_lt_of_le (by have := hdEff_par v; omega) (PEqualNP.Outside.L_lib_25649.dEff_le_deg l r p v)⟩
               else
                 .port v ⟨j.val - 1, by omega⟩
             else
               .aux v (by
-                unfold L_lib_25649_proof.dEff at hj'
-                by_cases hna : L_lib_25649_proof.needAux l r p v
+                unfold PEqualNP.Outside.L_lib_25649.dEff at hj'
+                by_cases hna : PEqualNP.Outside.L_lib_25649.needAux l r p v
                 · exact hna
                 · simp [hna, j.isLt] at hj')
           | .aux v h =>
-            .port v ⟨L_lib_25649_proof.deg l r v - 1, by have := h.2; omega⟩
+            .port v ⟨PEqualNP.Outside.L_lib_25649.deg l r v - 1, by have := h.2; omega⟩
           | .chk v b => .chk v (!b)
         refine ⟨fun x => eqN (fNode (eqN.symm x)), ?_, ?_⟩
         · intro x
@@ -633,7 +633,7 @@ theorem L_lib_25649 :
               have he : e ∈ incV v := by simp [incV, v]
               set j := idxV v ⟨e, he⟩
               have hjlt : j.val < cntV v := j.isLt
-              have hjdEff : j.val < L_lib_25649_proof.dEff l r p v :=
+              have hjdEff : j.val < PEqualNP.Outside.L_lib_25649.dEff l r p v :=
                 lt_of_lt_of_le hjlt (hcnt_le_dEff v)
               constructor
               · simp only [fNode, v, j, hjlt, ↓reduceDIte]
@@ -641,18 +641,18 @@ theorem L_lib_25649 :
                   have := (idxV v).symm_apply_apply ⟨e, he⟩
                   exact congrArg Subtype.val this
                 rw [hsym]
-              · simp only [fNode, enNode, L_lib_25649_proof.labNode]
+              · simp only [fNode, enNode, PEqualNP.Outside.L_lib_25649.labNode]
                 have hlr_v : l e = v ∨ r e = v := by
                   dsimp only [v]; split_ifs <;> simp
-                have hcond_if : (l e = v ∨ r e = v) ∧ j.val < L_lib_25649_proof.dEff l r p v :=
+                have hcond_if : (l e = v ∨ r e = v) ∧ j.val < PEqualNP.Outside.L_lib_25649.dEff l r p v :=
                   ⟨hlr_v, hjdEff⟩
                 change Sum.elim (fun b => b = true) (fun q => ∃ h ∈ q.2, L q.1 h = true)
-                  (if (l e = v ∨ r e = v) ∧ j.val < L_lib_25649_proof.dEff l r p v then
-                    Sum.inr (v, L_lib_25649_proof.colorSet (L_lib_25649_proof.deg l r v) (p v).val (fun k => j.val < k))
+                  (if (l e = v ∨ r e = v) ∧ j.val < PEqualNP.Outside.L_lib_25649.dEff l r p v then
+                    Sum.inr (v, PEqualNP.Outside.L_lib_25649.colorSet (PEqualNP.Outside.L_lib_25649.deg l r v) (p v).val (fun k => j.val < k))
                   else Sum.inl false)
                 rw [ite_cond_eq_true _ _ (eq_true hcond_if)]
                 dsimp only [Sum.elim]
-                rw [L_lib_25649_proof.mem_colorSet_iff]
+                rw [PEqualNP.Outside.L_lib_25649.mem_colorSet_iff]
                 rcases (hcond v).2 with ⟨_, b, _, hb, _, hcb⟩
                 exact ⟨b, hb.1, hb.2.1, hb.2.2, lt_of_lt_of_le hjlt hcb⟩
             | port v j =>
@@ -662,13 +662,13 @@ theorem L_lib_25649 :
                   have hmem := eSub.2
                   simp only [incV, Finset.mem_filter, Finset.mem_univ, true_and] at hmem
                   exact hmem
-                have hjdEff : j.val < L_lib_25649_proof.dEff l r p v :=
+                have hjdEff : j.val < PEqualNP.Outside.L_lib_25649.dEff l r p v :=
                   lt_of_lt_of_le hj (hcnt_le_dEff v)
                 constructor
                 · simp only [fNode, hj, ↓reduceDIte]
                   have hport_eq : ∀ (v1 v2 : Fin n) (hv : v1 = v2)
-                      (j1 : Fin (L_lib_25649_proof.deg l r v1)) (j2 : Fin (L_lib_25649_proof.deg l r v2)),
-                      j1.val = j2.val → L_lib_25649_proof.Node.port (p := p) v1 j1 = .port v2 j2 := by
+                      (j1 : Fin (PEqualNP.Outside.L_lib_25649.deg l r v1)) (j2 : Fin (PEqualNP.Outside.L_lib_25649.deg l r v2)),
+                      j1.val = j2.val → PEqualNP.Outside.L_lib_25649.Node.port (p := p) v1 j1 = .port v2 j2 := by
                     rintro v1 _ rfl j1 j2 hval; congr 1; exact Fin.ext hval
                   apply hport_eq _ _ hev
                   dsimp only
@@ -679,85 +679,85 @@ theorem L_lib_25649 :
                     rw [hsub]
                     exact congrArg Fin.val ((idxV v).apply_symm_apply ⟨j.val, hj⟩)
                   exact hval_eq _ hev _
-                · simp only [fNode, hj, ↓reduceDIte, enNode, L_lib_25649_proof.labNode]
+                · simp only [fNode, hj, ↓reduceDIte, enNode, PEqualNP.Outside.L_lib_25649.labNode]
                   have hlr_v : l eSub.1 = v ∨ r eSub.1 = v := by
                     split_ifs at hev <;> simp [hev]
                   split_ifs with hc
                   · dsimp only [Sum.elim]
-                    rw [L_lib_25649_proof.mem_colorSet_iff]
+                    rw [PEqualNP.Outside.L_lib_25649.mem_colorSet_iff]
                     rcases (hcond v).2 with ⟨_, b, _, hb, _, hcb⟩
                     exact ⟨b, hb.1, hb.2.1, hb.2.2, lt_of_lt_of_le hj hcb⟩
                   · exact absurd ⟨hlr_v, hjdEff⟩ hc
-              · by_cases hj' : j.val < L_lib_25649_proof.dEff l r p v
+              · by_cases hj' : j.val < PEqualNP.Outside.L_lib_25649.dEff l r p v
                 · have hpar := hdEff_par v
                   have hcp := (hcond v).1
                   have hp2 : (p v).val < 2 := (p v).isLt
                   by_cases hjp : j.val % 2 = (p v).val
-                  · have hj1_lt : j.val + 1 < L_lib_25649_proof.dEff l r p v := by omega
+                  · have hj1_lt : j.val + 1 < PEqualNP.Outside.L_lib_25649.dEff l r p v := by omega
                     have hj1_ge : ¬ (j.val + 1 < cntV v) := by omega
                     have hj1_par : ¬ ((j.val + 1) % 2 = (p v).val) := by omega
                     constructor
                     · simp only [fNode, hj, hj', hjp, ↓reduceDIte, hj1_ge, hj1_lt, hj1_par]
                       congr 1
-                    · simp only [fNode, hj, hj', hjp, ↓reduceDIte, enNode, L_lib_25649_proof.labNode]
+                    · simp only [fNode, hj, hj', hjp, ↓reduceDIte, enNode, PEqualNP.Outside.L_lib_25649.labNode]
                       have hmin : min j.val (j.val + 1) = j.val := Nat.min_eq_left (Nat.le_succ _)
                       have hmax : max j.val (j.val + 1) = j.val + 1 := Nat.max_eq_right (Nat.le_succ _)
                       simp only [hmin, hmax, hj1_lt, hjp, and_self, ↓reduceIte, Sum.elim_inr]
-                      rw [L_lib_25649_proof.mem_colorSet_iff]
+                      rw [PEqualNP.Outside.L_lib_25649.mem_colorSet_iff]
                       rcases (hcond v).2 with ⟨a, _, ha, _, hac, _⟩
                       exact ⟨a, ha.1, ha.2.1, ha.2.2, by omega⟩
                   · have hj_gt : cntV v < j.val := by omega
                     have hj1_ge : ¬ (j.val - 1 < cntV v) := by omega
-                    have hj1_lt : j.val - 1 < L_lib_25649_proof.dEff l r p v := by omega
+                    have hj1_lt : j.val - 1 < PEqualNP.Outside.L_lib_25649.dEff l r p v := by omega
                     have hj1_par : (j.val - 1) % 2 = (p v).val := by omega
                     constructor
                     · simp only [fNode, hj, hj', hjp, ↓reduceDIte, hj1_ge, hj1_lt, hj1_par]
                       congr 1; apply Fin.ext; dsimp only; omega
-                    · simp only [fNode, hj, hj', hjp, ↓reduceDIte, enNode, L_lib_25649_proof.labNode]
+                    · simp only [fNode, hj, hj', hjp, ↓reduceDIte, enNode, PEqualNP.Outside.L_lib_25649.labNode]
                       have hmin : min j.val (j.val - 1) = j.val - 1 := Nat.min_eq_right (Nat.sub_le _ _)
                       have hmax : max j.val (j.val - 1) = j.val := Nat.max_eq_left (Nat.sub_le _ _)
                       have hsucc : j.val - 1 + 1 = j.val := by omega
                       simp only [hmin, hmax, hsucc, hj', hj1_par, and_self, ↓reduceIte, Sum.elim_inr]
-                      rw [L_lib_25649_proof.mem_colorSet_iff]
+                      rw [PEqualNP.Outside.L_lib_25649.mem_colorSet_iff]
                       rcases (hcond v).2 with ⟨a, _, ha, _, hac, _⟩
                       exact ⟨a, ha.1, ha.2.1, ha.2.2, by omega⟩
-                · have hna : L_lib_25649_proof.needAux l r p v := by
-                    unfold L_lib_25649_proof.dEff at hj'
-                    by_cases h : L_lib_25649_proof.needAux l r p v
+                · have hna : PEqualNP.Outside.L_lib_25649.needAux l r p v := by
+                    unfold PEqualNP.Outside.L_lib_25649.dEff at hj'
+                    by_cases h : PEqualNP.Outside.L_lib_25649.needAux l r p v
                     · exact h
                     · simp [h, j.isLt] at hj'
-                  have hj_eq : j.val = L_lib_25649_proof.deg l r v - 1 := by
-                    have hd : L_lib_25649_proof.dEff l r p v = L_lib_25649_proof.deg l r v - 1 := by
-                      simp [L_lib_25649_proof.dEff, hna]
+                  have hj_eq : j.val = PEqualNP.Outside.L_lib_25649.deg l r v - 1 := by
+                    have hd : PEqualNP.Outside.L_lib_25649.dEff l r p v = PEqualNP.Outside.L_lib_25649.deg l r v - 1 := by
+                      simp [PEqualNP.Outside.L_lib_25649.dEff, hna]
                     have := j.isLt; omega
                   constructor
                   · simp only [fNode, hj, hj', ↓reduceDIte]
                     congr 1; apply Fin.ext; exact hj_eq.symm
-                  · simp only [fNode, hj, hj', ↓reduceDIte, enNode, L_lib_25649_proof.labNode]
-                    have h1 : j.val + 1 = L_lib_25649_proof.deg l r v := by have := hna.2; omega
+                  · simp only [fNode, hj, hj', ↓reduceDIte, enNode, PEqualNP.Outside.L_lib_25649.labNode]
+                    have h1 : j.val + 1 = PEqualNP.Outside.L_lib_25649.deg l r v := by have := hna.2; omega
                     simp [h1]
             | aux v h =>
-              have hlt : L_lib_25649_proof.deg l r v - 1 < L_lib_25649_proof.deg l r v := by
+              have hlt : PEqualNP.Outside.L_lib_25649.deg l r v - 1 < PEqualNP.Outside.L_lib_25649.deg l r v := by
                 have := h.2; omega
-              have hd : L_lib_25649_proof.dEff l r p v = L_lib_25649_proof.deg l r v - 1 := by
-                simp [L_lib_25649_proof.dEff, h]
-              have hnc : ¬ (L_lib_25649_proof.deg l r v - 1 < cntV v) := by
+              have hd : PEqualNP.Outside.L_lib_25649.dEff l r p v = PEqualNP.Outside.L_lib_25649.deg l r v - 1 := by
+                simp [PEqualNP.Outside.L_lib_25649.dEff, h]
+              have hnc : ¬ (PEqualNP.Outside.L_lib_25649.deg l r v - 1 < cntV v) := by
                 have := hcnt_le_dEff v; omega
-              have hnd : ¬ (L_lib_25649_proof.deg l r v - 1 < L_lib_25649_proof.dEff l r p v) := by omega
+              have hnd : ¬ (PEqualNP.Outside.L_lib_25649.deg l r v - 1 < PEqualNP.Outside.L_lib_25649.dEff l r p v) := by omega
               constructor
               · simp only [fNode, hnc, hnd, ↓reduceDIte]
-              · simp only [fNode, enNode, L_lib_25649_proof.labNode]
-                have h1 : L_lib_25649_proof.deg l r v - 1 + 1 = L_lib_25649_proof.deg l r v := by
+              · simp only [fNode, enNode, PEqualNP.Outside.L_lib_25649.labNode]
+                have h1 : PEqualNP.Outside.L_lib_25649.deg l r v - 1 + 1 = PEqualNP.Outside.L_lib_25649.deg l r v := by
                   have := h.2; omega
                 simp [h1]
             | chk v b =>
               constructor
               · simp [fNode]
-              · simp only [fNode, enNode, L_lib_25649_proof.labNode]
+              · simp only [fNode, enNode, PEqualNP.Outside.L_lib_25649.labNode]
                 have hne : b ≠ !b := by cases b <;> decide
                 split_ifs with hc
                 · dsimp only [Sum.elim]
-                  rw [L_lib_25649_proof.mem_colorSet_iff]
+                  rw [PEqualNP.Outside.L_lib_25649.mem_colorSet_iff]
                   rcases (hcond v).2 with ⟨a, _, ha, _, _, _⟩
                   exact ⟨a, ha.1, ha.2.1, ha.2.2, trivial⟩
                 · exact absurd ⟨trivial, hne⟩ hc
@@ -765,10 +765,10 @@ theorem L_lib_25649 :
           · simp only [Equiv.symm_apply_apply]; rw [hfinv.1]; simp [u]
           · simpa [enNode, u] using hfinv.2
         · intro e
-          simp only [Equiv.symm_apply_apply, fNode, L_lib_25649_proof.ownerNode, hite]
+          simp only [Equiv.symm_apply_apply, fNode, PEqualNP.Outside.L_lib_25649.ownerNode, hite]
       · rintro ⟨f, hf, hdir⟩ v
         simp_rw [hite] at hdir
-        let fN : L_lib_25649_proof.Node n m l r p → L_lib_25649_proof.Node n m l r p :=
+        let fN : PEqualNP.Outside.L_lib_25649.Node n m l r p → PEqualNP.Outside.L_lib_25649.Node n m l r p :=
           fun u => eqN.symm (f (eqN u))
         have hfN_inv : ∀ u, fN (fN u) = u := by
           intro u; simp only [fN, Equiv.apply_symm_apply]; rw [(hf (eqN u)).1]; simp
@@ -778,38 +778,38 @@ theorem L_lib_25649 :
         have hex_ok : ∃ k, okV v k := by
           have hchk := hfN_en (.chk v false)
           cases hfc : fN (.chk v false) with
-          | tok _ => rw [hfc] at hchk; simp [enNode, L_lib_25649_proof.labNode] at hchk
-          | port _ _ => rw [hfc] at hchk; simp [enNode, L_lib_25649_proof.labNode] at hchk
-          | aux _ _ => rw [hfc] at hchk; simp [enNode, L_lib_25649_proof.labNode] at hchk
+          | tok _ => rw [hfc] at hchk; simp [enNode, PEqualNP.Outside.L_lib_25649.labNode] at hchk
+          | port _ _ => rw [hfc] at hchk; simp [enNode, PEqualNP.Outside.L_lib_25649.labNode] at hchk
+          | aux _ _ => rw [hfc] at hchk; simp [enNode, PEqualNP.Outside.L_lib_25649.labNode] at hchk
           | chk v' b' =>
             rw [hfc] at hchk
-            simp only [enNode, L_lib_25649_proof.labNode] at hchk
+            simp only [enNode, PEqualNP.Outside.L_lib_25649.labNode] at hchk
             split_ifs at hchk with hc
             · simp only [Sum.elim_inr] at hchk
-              rw [L_lib_25649_proof.mem_colorSet_iff] at hchk
+              rw [PEqualNP.Outside.L_lib_25649.mem_colorSet_iff] at hchk
               rcases hchk with ⟨k, hk1, hk2, hk3, _⟩
               exact ⟨k, hk1, hk2, hk3⟩
             · simp at hchk
-        have hdEff_par : L_lib_25649_proof.dEff l r p v % 2 = (p v).val := by
-          apply L_lib_25649_proof.dEff_parity
+        have hdEff_par : PEqualNP.Outside.L_lib_25649.dEff l r p v % 2 = (p v).val := by
+          apply PEqualNP.Outside.L_lib_25649.dEff_parity
           rcases hex_ok with ⟨k, hk1, hk2, _⟩
-          by_cases hd0 : L_lib_25649_proof.deg l r v = 0
+          by_cases hd0 : PEqualNP.Outside.L_lib_25649.deg l r v = 0
           · right; omega
           · left; omega
         -- 2. Tokens directed to v map injectively into M_v ⊆ Fin (dEff v)
         let incV := Finset.univ.filter (fun e : Fin m => (if dir e then l e else r e) = v)
-        let Mv := Finset.univ.filter (fun j : Fin (L_lib_25649_proof.dEff l r p v) =>
-          ∃ e : Fin m, fN (.tok e) = .port v ⟨j.val, lt_of_lt_of_le j.isLt (L_lib_25649_proof.dEff_le_deg l r p v)⟩)
-        have htok_to_port : ∀ e ∈ incV, ∃ j : Fin (L_lib_25649_proof.dEff l r p v),
-            fN (.tok e) = .port v ⟨j.val, lt_of_lt_of_le j.isLt (L_lib_25649_proof.dEff_le_deg l r p v)⟩ ∧
+        let Mv := Finset.univ.filter (fun j : Fin (PEqualNP.Outside.L_lib_25649.dEff l r p v) =>
+          ∃ e : Fin m, fN (.tok e) = .port v ⟨j.val, lt_of_lt_of_le j.isLt (PEqualNP.Outside.L_lib_25649.dEff_le_deg l r p v)⟩)
+        have htok_to_port : ∀ e ∈ incV, ∃ j : Fin (PEqualNP.Outside.L_lib_25649.dEff l r p v),
+            fN (.tok e) = .port v ⟨j.val, lt_of_lt_of_le j.isLt (PEqualNP.Outside.L_lib_25649.dEff_le_deg l r p v)⟩ ∧
             ∃ b, okV v b ∧ j.val < b := by
           intro e he
           simp only [incV, Finset.mem_filter, Finset.mem_univ, true_and] at he
           rcases hen_tok e (fN (.tok e)) (hfN_en (.tok e)) with ⟨v', j, hport, _, hjdEff, b, hb1, hb2, hb3, hjb⟩
           have hown := hdir e
-          have hown' : L_lib_25649_proof.ownerNode (fN (.tok e)) = some v := by
+          have hown' : PEqualNP.Outside.L_lib_25649.ownerNode (fN (.tok e)) = some v := by
             simpa [fN, he] using hown
-          rw [hport, L_lib_25649_proof.ownerNode] at hown'
+          rw [hport, PEqualNP.Outside.L_lib_25649.ownerNode] at hown'
           have hv' : v' = v := Option.some.inj hown'
           subst hv'
           exact ⟨⟨j.val, hjdEff⟩, hport, b, ⟨hb1, hb2, hb3⟩, hjb⟩
@@ -833,71 +833,71 @@ theorem L_lib_25649 :
             have he_inc : e ∈ incV := by
               simp only [incV, Finset.mem_filter, Finset.mem_univ, true_and]
               have hown := hdir e
-              have hown' : L_lib_25649_proof.ownerNode (fN (.tok e)) = some (if dir e then l e else r e) := by
+              have hown' : PEqualNP.Outside.L_lib_25649.ownerNode (fN (.tok e)) = some (if dir e then l e else r e) := by
                 simpa [fN] using hown
-              rw [heq, L_lib_25649_proof.ownerNode] at hown'
+              rw [heq, PEqualNP.Outside.L_lib_25649.ownerNode] at hown'
               exact (Option.some.inj hown').symm
             refine ⟨e, he_inc, ?_⟩
             have h1 := (htok_to_port e he_inc).choose_spec.1
-            have h2 : L_lib_25649_proof.Node.port (p := p) v
-                ⟨j.val, lt_of_lt_of_le j.isLt (L_lib_25649_proof.dEff_le_deg l r p v)⟩ =
+            have h2 : PEqualNP.Outside.L_lib_25649.Node.port (p := p) v
+                ⟨j.val, lt_of_lt_of_le j.isLt (PEqualNP.Outside.L_lib_25649.dEff_le_deg l r p v)⟩ =
                 .port v ⟨(htok_to_port e he_inc).choose.val,
-                  lt_of_lt_of_le (htok_to_port e he_inc).choose.isLt (L_lib_25649_proof.dEff_le_deg l r p v)⟩ :=
+                  lt_of_lt_of_le (htok_to_port e he_inc).choose.isLt (PEqualNP.Outside.L_lib_25649.dEff_le_deg l r p v)⟩ :=
               heq.symm.trans h1
             injection h2 with _ hfin
             exact Fin.ext (congrArg Fin.val hfin).symm
         -- 3. Complement Uv = univ \ Mv has a fixed-point-free involution, so Uv.card % 2 = 0!
-        let Uv := Finset.univ.filter (fun j : Fin (L_lib_25649_proof.dEff l r p v) => j ∉ Mv)
-        have hUv_port : ∀ j ∈ Uv, ∃ j' : Fin (L_lib_25649_proof.dEff l r p v),
-            fN (.port v ⟨j.val, lt_of_lt_of_le j.isLt (L_lib_25649_proof.dEff_le_deg l r p v)⟩) =
-              .port v ⟨j'.val, lt_of_lt_of_le j'.isLt (L_lib_25649_proof.dEff_le_deg l r p v)⟩ ∧
+        let Uv := Finset.univ.filter (fun j : Fin (PEqualNP.Outside.L_lib_25649.dEff l r p v) => j ∉ Mv)
+        have hUv_port : ∀ j ∈ Uv, ∃ j' : Fin (PEqualNP.Outside.L_lib_25649.dEff l r p v),
+            fN (.port v ⟨j.val, lt_of_lt_of_le j.isLt (PEqualNP.Outside.L_lib_25649.dEff_le_deg l r p v)⟩) =
+              .port v ⟨j'.val, lt_of_lt_of_le j'.isLt (PEqualNP.Outside.L_lib_25649.dEff_le_deg l r p v)⟩ ∧
             j' ≠ j ∧ j' ∈ Uv ∧
             ∃ a, okV v a ∧ a ≤ min j.val j'.val := by
           intro j hj
           simp only [Uv, Finset.mem_filter, Finset.mem_univ, true_and] at hj
-          have hen := hfN_en (.port v ⟨j.val, lt_of_lt_of_le j.isLt (L_lib_25649_proof.dEff_le_deg l r p v)⟩)
-          cases hfp : fN (.port v ⟨j.val, lt_of_lt_of_le j.isLt (L_lib_25649_proof.dEff_le_deg l r p v)⟩) with
+          have hen := hfN_en (.port v ⟨j.val, lt_of_lt_of_le j.isLt (PEqualNP.Outside.L_lib_25649.dEff_le_deg l r p v)⟩)
+          cases hfp : fN (.port v ⟨j.val, lt_of_lt_of_le j.isLt (PEqualNP.Outside.L_lib_25649.dEff_le_deg l r p v)⟩) with
           | tok e =>
             exfalso; apply hj
             simp only [Mv, Finset.mem_filter, Finset.mem_univ, true_and]
             exact ⟨e, by rw [← hfp, hfN_inv]⟩
-          | chk _ _ => rw [hfp] at hen; simp [enNode, L_lib_25649_proof.labNode] at hen
+          | chk _ _ => rw [hfp] at hen; simp [enNode, PEqualNP.Outside.L_lib_25649.labNode] at hen
           | aux v' hna =>
-            rw [hfp] at hen; simp only [enNode, L_lib_25649_proof.labNode] at hen
+            rw [hfp] at hen; simp only [enNode, PEqualNP.Outside.L_lib_25649.labNode] at hen
             split_ifs at hen with hc
             · rcases hc with ⟨rfl, h1⟩
-              have hd : L_lib_25649_proof.dEff l r p v = L_lib_25649_proof.deg l r v - 1 := by
-                simp [L_lib_25649_proof.dEff, hna]
+              have hd : PEqualNP.Outside.L_lib_25649.dEff l r p v = PEqualNP.Outside.L_lib_25649.deg l r v - 1 := by
+                simp [PEqualNP.Outside.L_lib_25649.dEff, hna]
               have := j.isLt; omega
             · simp at hen
           | port v' j' =>
-            rw [hfp] at hen; simp only [enNode, L_lib_25649_proof.labNode] at hen
+            rw [hfp] at hen; simp only [enNode, PEqualNP.Outside.L_lib_25649.labNode] at hen
             split_ifs at hen with hc
             · rcases hc with ⟨rfl, h1, h2, _⟩
               simp only [Sum.elim_inr] at hen
-              rw [L_lib_25649_proof.mem_colorSet_iff] at hen
+              rw [PEqualNP.Outside.L_lib_25649.mem_colorSet_iff] at hen
               rcases hen with ⟨a, ha1, ha2, ha3, hale⟩
-              have hj'_lt : j'.val < L_lib_25649_proof.dEff l r p v := by omega
-              have hne : (⟨j'.val, hj'_lt⟩ : Fin (L_lib_25649_proof.dEff l r p v)) ≠ j := by
+              have hj'_lt : j'.val < PEqualNP.Outside.L_lib_25649.dEff l r p v := by omega
+              have hne : (⟨j'.val, hj'_lt⟩ : Fin (PEqualNP.Outside.L_lib_25649.dEff l r p v)) ≠ j := by
                 intro heq
                 have hval : j'.val = j.val := congrArg Fin.val heq
                 rw [hval] at h1; simp at h1
-              have hj'_Uv : (⟨j'.val, hj'_lt⟩ : Fin (L_lib_25649_proof.dEff l r p v)) ∈ Uv := by
+              have hj'_Uv : (⟨j'.val, hj'_lt⟩ : Fin (PEqualNP.Outside.L_lib_25649.dEff l r p v)) ∈ Uv := by
                 simp only [Uv, Finset.mem_filter, Finset.mem_univ, true_and, Mv]
                 rintro ⟨e, heq⟩
                 have := congrArg fN heq
                 rw [hfN_inv] at this
-                have hfp' : fN (.port v ⟨j'.val, lt_of_lt_of_le hj'_lt (L_lib_25649_proof.dEff_le_deg l r p v)⟩) =
-                    .port v ⟨j.val, lt_of_lt_of_le j.isLt (L_lib_25649_proof.dEff_le_deg l r p v)⟩ := by
+                have hfp' : fN (.port v ⟨j'.val, lt_of_lt_of_le hj'_lt (PEqualNP.Outside.L_lib_25649.dEff_le_deg l r p v)⟩) =
+                    .port v ⟨j.val, lt_of_lt_of_le j.isLt (PEqualNP.Outside.L_lib_25649.dEff_le_deg l r p v)⟩ := by
                   rw [← hfp, hfN_inv]
                 rw [hfp'] at this
                 cases this
               exact ⟨⟨j'.val, hj'_lt⟩, rfl, hne, hj'_Uv, a, ⟨ha1, ha2, ha3⟩, hale⟩
             · simp at hen
         have hUv_even : Uv.card % 2 = 0 := by
-          let g : Fin (L_lib_25649_proof.dEff l r p v) → Fin (L_lib_25649_proof.dEff l r p v) :=
+          let g : Fin (PEqualNP.Outside.L_lib_25649.dEff l r p v) → Fin (PEqualNP.Outside.L_lib_25649.dEff l r p v) :=
             fun j => if hj : j ∈ Uv then (hUv_port j hj).choose else j
-          apply L_lib_25649_proof.even_card_of_fpf_invol Uv g
+          apply PEqualNP.Outside.L_lib_25649.even_card_of_fpf_invol Uv g
           · intro j hj; simp only [g, hj, ↓reduceDIte]; exact (hUv_port j hj).choose_spec.2.2.1
           · intro j hj
             simp only [g, hj, ↓reduceDIte]
@@ -908,21 +908,21 @@ theorem L_lib_25649 :
             have h2 := (hUv_port j' hj').choose_spec.1
             have h3 := congrArg fN h1
             rw [hfN_inv] at h3
-            have h4 : L_lib_25649_proof.Node.port (l := l) (r := r) (p := p) v
-                ⟨j.val, lt_of_lt_of_le j.isLt (L_lib_25649_proof.dEff_le_deg l r p v)⟩ =
+            have h4 : PEqualNP.Outside.L_lib_25649.Node.port (l := l) (r := r) (p := p) v
+                ⟨j.val, lt_of_lt_of_le j.isLt (PEqualNP.Outside.L_lib_25649.dEff_le_deg l r p v)⟩ =
                 .port v ⟨((hUv_port j' hj').choose).val,
-                  lt_of_lt_of_le ((hUv_port j' hj').choose).isLt (L_lib_25649_proof.dEff_le_deg l r p v)⟩ :=
+                  lt_of_lt_of_le ((hUv_port j' hj').choose).isLt (PEqualNP.Outside.L_lib_25649.dEff_le_deg l r p v)⟩ :=
               h3.trans h2
             injection h4 with _ hfin_eq
             exact Fin.ext (congrArg Fin.val hfin_eq).symm
           · intro j hj; simp only [g, hj, ↓reduceDIte]; exact (hUv_port j hj).choose_spec.2.1
-        have hsum_MU : Mv.card + Uv.card = L_lib_25649_proof.dEff l r p v := by
+        have hsum_MU : Mv.card + Uv.card = PEqualNP.Outside.L_lib_25649.dEff l r p v := by
           have := Finset.card_filter_add_card_filter_not (s := Finset.univ)
-            (p := fun j : Fin (L_lib_25649_proof.dEff l r p v) => j ∈ Mv)
+            (p := fun j : Fin (PEqualNP.Outside.L_lib_25649.dEff l r p v) => j ∈ Mv)
           simpa [Uv, Mv] using this
         have hcnt_par : cntV v % 2 = (p v).val := by omega
         -- 4. Min and max okV values!
-        let OkSet := (Finset.range (L_lib_25649_proof.deg l r v + 1)).filter (fun k => okV v k)
+        let OkSet := (Finset.range (PEqualNP.Outside.L_lib_25649.deg l r v + 1)).filter (fun k => okV v k)
         have hOk_ne : OkSet.Nonempty := by
           rcases hex_ok with ⟨k, hk⟩
           exact ⟨k, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by have := hk.1; omega), hk⟩⟩
@@ -931,11 +931,11 @@ theorem L_lib_25649 :
         have haMin_ok : okV v aMin := (Finset.mem_filter.mp (Finset.min'_mem OkSet hOk_ne)).2
         have hbMax_ok : okV v bMax := (Finset.mem_filter.mp (Finset.max'_mem OkSet hOk_ne)).2
         have haMin_le : aMin ≤ cntV v := by
-          have ha_dEff : aMin ≤ L_lib_25649_proof.dEff l r p v := by
+          have ha_dEff : aMin ≤ PEqualNP.Outside.L_lib_25649.dEff l r p v := by
             have := haMin_ok.1; have := haMin_ok.2.1
-            unfold L_lib_25649_proof.dEff L_lib_25649_proof.needAux
+            unfold PEqualNP.Outside.L_lib_25649.dEff PEqualNP.Outside.L_lib_25649.needAux
             split_ifs with hna <;> omega
-          let Pref := Finset.univ.filter (fun j : Fin (L_lib_25649_proof.dEff l r p v) => j.val < aMin)
+          let Pref := Finset.univ.filter (fun j : Fin (PEqualNP.Outside.L_lib_25649.dEff l r p v) => j.val < aMin)
           have hPref_sub : Pref ⊆ Mv := by
             intro j hj
             simp only [Pref, Finset.mem_filter, Finset.mem_univ, true_and] at hj
@@ -957,7 +957,7 @@ theorem L_lib_25649 :
           rw [← hMv_card, ← hPref_card]
           exact Finset.card_le_card hPref_sub
         have hcnt_le_bMax : cntV v ≤ bMax := by
-          have hMv_sub : Mv ⊆ Finset.univ.filter (fun j : Fin (L_lib_25649_proof.dEff l r p v) => j.val < bMax) := by
+          have hMv_sub : Mv ⊆ Finset.univ.filter (fun j : Fin (PEqualNP.Outside.L_lib_25649.dEff l r p v) => j.val < bMax) := by
             intro j hj
             simp only [Finset.mem_filter, Finset.mem_univ, true_and]
             simp only [Mv, Finset.mem_filter, Finset.mem_univ, true_and] at hj
@@ -968,8 +968,8 @@ theorem L_lib_25649 :
               ⟨Finset.mem_range.mpr (by omega), hb1, hb2, hb3⟩
             have hb_le : b ≤ bMax := Finset.le_max' OkSet b hb_mem
             dsimp only at hjb; omega
-          have hcard_le : (Finset.univ.filter (fun j : Fin (L_lib_25649_proof.dEff l r p v) => j.val < bMax)).card ≤ bMax := by
-            have h1 : (Finset.univ.filter (fun j : Fin (L_lib_25649_proof.dEff l r p v) => j.val < bMax)).card ≤
+          have hcard_le : (Finset.univ.filter (fun j : Fin (PEqualNP.Outside.L_lib_25649.dEff l r p v) => j.val < bMax)).card ≤ bMax := by
+            have h1 : (Finset.univ.filter (fun j : Fin (PEqualNP.Outside.L_lib_25649.dEff l r p v) => j.val < bMax)).card ≤
                 (Finset.range bMax).card := by
               refine Finset.card_le_card_of_injOn (fun j => j.val) ?_ ?_
               · intro j hj; simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hj
