@@ -1,23 +1,18 @@
 cff-version: 1.2.0
-message: "Cite the exact version DOI for these archived bytes; the concept DOI (10.5281/zenodo.24694734) identifies the evolving collection."
 title: "pequalnp.com contributions by Alexander Richard Towell: Lean 4 proofs, certificate generators, and independent verification archive"
+message: "If you use these Lean 4 proofs or certificate generators, please cite this archive."
 type: dataset
-version: "3.0.0"
-date-released: "2026-12-06"
 authors:
   - family-names: Towell
     given-names: Alexander Richard
     orcid: "https://orcid.org/0000-0001-6443-9897"
     affiliation: "Southern Illinois University Edwardsville"
+    email: lex@metafunctor.com
+version: "4.0.0"
+date-released: "2026-12-06"
 license: Apache-2.0
 repository-code: "https://github.com/queelius/pequalnp-ledger"
-keywords:
-  - Lean 4
-  - formal verification
-  - circuit complexity
-  - monotone circuits
-  - exact circuit synthesis
-  - pebble games
-  - P vs NP
-  - pequalnp.com
-  - AI-assisted research
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24694734"
+    description: "Zenodo Concept DOI (all versions)"
