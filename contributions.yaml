@@ -307,6 +307,21 @@ steps:
     files: [proofs/earmark_dec05/L_clb_304.lean]
     date: 2026-12-06
 
+  - step: L-clb-566
+    kind: prove
+    statement: "Large q: monotone g rejecting q^(-B) of c-colour maps; k-sets with an accepted sub-clique of 2..l <= c^(1/2-1/N) vertices are <= 2C(3B+1,2) units, N >= 3"
+    outcome: open
+    discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808#discussioncomment-20171483
+    model: gemini-4-neon
+    method: >-
+      Two-stage compact pair cover P2 of size <= (r' l)^2 (r' = 2BN, D = (2B+1)N, R = 3B),
+      pure-integer independent non-injectivity counting for heavy pairs into the component edge
+      bound <= C(3B+1,2), and light-pair triple cover <= r'^2 D l^3 yielding <= 2C(3B+1,2) units
+      for q >= q0(B,N) (71.6 KB, cn19 Lean 4.36.0 19s, axioms propext/Classical.choice/Quot.sound,
+      0-PR/0-prior-Discussion earmark requested).
+    files: [proofs/earmark_dec05/L_clb_566.lean]
+    date: 2026-12-06
+
   - step: batch-2026-12-05-verified-archive
     kind: prove
     statement: "18 additional Dec 5-6 general theorems independently proved and verified in Lean 4.36.0 (not earmarked due to prior discussions or desk reservations)"
