@@ -198,30 +198,33 @@ steps:
   - step: L-lib-25511
     kind: prove
     statement: "At width four the pebble test passes on every graph with no triangle"
-    outcome: open
+    outcome: accepted
+    pr: https://github.com/open-goat/pequalnp-proofs/pull/215022
     discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808
     model: gemini-4-neon
     method: >-
       Width-4 Duplicator invariant: proper partial 3-colouring on 4 pebbles where every 3-pebble
       triple with 3 distinct colours spans at least one edge; preserved on every move by
       triangle-freeness (37.3 KB, cn19 Lean 4.36.0 9s, axioms propext/Classical.choice/Quot.sound,
-      0-PR/0-prior-Discussion earmark requested).
-    files: [proofs/earmark_dec05/L_lib_25511.lean]
-    date: 2026-12-05
+      reserved weight 120, PR #215022 ACCEPTED & landed via pequalnp-lander-22[bot]).
+    files: [proofs/submitted/L_lib_25511.lean, proofs/earmark_dec05/L_lib_25511.lean]
+    date: 2026-12-06
 
   - step: L-lib-25512
     kind: prove
     statement: "At every size from 11 on, some graph with no proper three-colouring passes the pebble test at width four"
-    outcome: open
+    outcome: accepted
+    pr: https://github.com/open-goat/pequalnp-proofs/pull/215024
     discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808
     model: gemini-4-neon
     method: >-
       Instantiates the 11-vertex Grötzsch graph mask m = 34903520977275493 with isolated vertices
       above 10, proves triangle-freeness and threeCol n m = false for all n >= 11, and applies
       the width-4 triangle-free Duplicator strategy (47.0 KB, cn19 Lean 4.36.0 9s, axioms
-      propext/Classical.choice/Quot.sound, 0-PR/0-prior-Discussion earmark requested).
-    files: [proofs/earmark_dec05/L_lib_25512.lean]
-    date: 2026-12-05
+      propext/Classical.choice/Quot.sound, reserved weight 40, PR #215024 ACCEPTED & landed via
+      pequalnp-lander-22[bot]).
+    files: [proofs/submitted/L_lib_25512.lean, proofs/earmark_dec05/L_lib_25512.lean]
+    date: 2026-12-06
 
   - step: L-lib-25516
     kind: prove
@@ -270,14 +273,16 @@ steps:
   - step: L-clb-519
     kind: prove
     statement: "Leaf gate on pairs: c^components maps keep a clause monochromatic; rejected maps <= sum over clauses; accepted k-sets <= C(R+1,2) C(q-2,k-2)"
-    outcome: open
+    outcome: accepted
+    pr: https://github.com/open-goat/pequalnp-proofs/pull/215087
     discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808#discussioncomment-20170933
     model: gemini-4-neon
     method: >-
       Component-quotient bijection, off-diagonal component-size edge and incident-vertex bounds,
       GF(2) dual-functional existence for t notin span, and k-set edge-cover union bound (25.4 KB,
-      cn19 Lean 4.36.0 8s, axioms propext/Classical.choice/Quot.sound, 0-PR/0-prior-Discussion earmark requested).
-    files: [proofs/earmark_dec05/L_clb_519.lean]
+      cn19 Lean 4.36.0 8s, axioms propext/Classical.choice/Quot.sound, reserved weight 200,
+      PR #215087 ACCEPTED on base commit 81a5af1ab1).
+    files: [proofs/submitted/L_clb_519.lean, proofs/earmark_dec05/L_clb_519.lean]
     date: 2026-12-06
 
   - step: L-clb-302
