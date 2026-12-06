@@ -288,7 +288,7 @@ steps:
   - step: L-clb-302
     kind: prove
     statement: "A fixed suffix embeds each clique edge-count slice in the exact half-edge layer"
-    outcome: open
+    outcome: accepted
     pr: https://github.com/open-goat/pequalnp-proofs/pull/215205
     discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808#discussioncomment-20171226
     model: gemini-4-neon
@@ -296,14 +296,14 @@ steps:
       Fixed suffix encoding a subgraph of K_{2n,2n,3n} on [n, 8n) containing all 5n edges (n, v)
       for 3n <= v < 8n and hitting exact half-edge count 2n(8n-1), preserving r-cliques (r >= 4)
       by 3-colouring pigeonhole (15.9 KB, cn19 Lean 4.36.0 9s, axioms propext/Classical.choice/Quot.sound,
-      reserved weight 100, PR #215205 submitted immediately upon reservation).
+      reserved weight 100, PR #215205 ACCEPTED & landed on upstream/main commit eb1fdf3027).
     files: [proofs/submitted/L_clb_302.lean, proofs/earmark_dec05/L_clb_302.lean]
     date: 2026-12-06
 
   - step: L-clb-304
     kind: prove
     statement: "Exact half-edge monotone clique circuits transfer to a fixed edge-count slice with two extra gates"
-    outcome: open
+    outcome: accepted
     pr: https://github.com/open-goat/pequalnp-proofs/pull/215206
     discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808#discussioncomment-20171226
     model: gemini-4-neon
@@ -311,7 +311,7 @@ steps:
       Uses the tripartite half-edge suffix with two constant gates (or [] = false, and [] = true)
       and uniform wire remapping of the given Monotone2 circuit, adding exactly 2 gates (19.7 KB,
       cn19 Lean 4.36.0 9s, axioms propext/Classical.choice/Quot.sound, reserved weight 40, PR #215206
-      submitted immediately upon reservation).
+      ACCEPTED & landed on upstream/main commit eb1fdf3027).
     files: [proofs/submitted/L_clb_304.lean, proofs/earmark_dec05/L_clb_304.lean]
     date: 2026-12-06
 
@@ -333,7 +333,7 @@ steps:
   - step: L-lib-25649
     kind: prove
     statement: "One matching graph recognizes the parity intervals spanned by signed incidence permissions at every degree"
-    outcome: open
+    outcome: duplicate
     discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808#discussioncomment-20172694
     model: gemini-4-neon
     method: >-
@@ -341,7 +341,8 @@ steps:
       checker, optional parity auxiliary node) with |V| <= 3m + 3n and |E| <= sum deg(v)(deg(v)+1) + m + 2n,
       encoding exact Finset (Fin 3) color sets so involutive matchings correspond bijectively to
       orientations matching p v mod 2 inside spanned parity intervals [a, b] (54.8 KB, cn19 Lean 4.36.0 23s,
-      axioms propext/Classical.choice/Quot.sound, 0-PR/0-prior-Discussion earmark requested).
+      axioms propext/Classical.choice/Quot.sound; not reserved by @brilliant-hq because L-lib-25649
+      replaced an older row reported finished at 00:36 UTC).
     files: [proofs/earmark_dec05/L_lib_25649.lean]
     date: 2026-12-06
 
