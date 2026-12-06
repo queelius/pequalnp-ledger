@@ -329,71 +329,18 @@ def check_upstream_landed(mod: str):
     return (parts[0], parts[1]) if len(parts) >= 2 else None
 
 
-def parse_v2_independent_proofs():
+def parse_v2_independent_proofs(v2_zip: Path):
+    """Carry forward the exact 32 v2.0.0 independent_verified proofs and metadata from v2.zip."""
     entries = []
     file_map = {}
-    for mp in sorted(glob.glob(str(L / "proofs/presolved/*.meta.json"))):
-        meta = json.loads(Path(mp).read_text(encoding="utf-8"))
-        unit = meta["unit"]
-        if unit in ZERO_PR_IDS:
-            continue
-        lean_p = Path(mp.replace(".meta.json", ".lean"))
-        raw = lean_p.read_bytes()
-        txt = raw.decode("utf-8")
-        m = re.search(r"theorem\s+(PEqualNP\.Outside\.\w+)\s*:([\s\S]*?):=\s*by", txt)
-        assert m, f"Missing theorem header in {lean_p}"
-        thm = m.group(1)
-        stmt = " ".join(m.group(2).split())
-        canon = os.path.basename(meta["file"])
-        arc_path = f"proofs/independent/{canon}"
-        file_map[arc_path] = raw
-        if meta["kind"] == "value":
-            n = meta["n"]
-            k = meta["value_k"]
-            tm = re.search(r"\((\d+)\s*:\s*ℕ\)\.testBit", stmt)
-            t_val = tm.group(1) if tm else "?"
-            entries.append({
-                "step": unit,
-                "file": arc_path,
-                "theorem": thm,
-                "family": f"v_exact_n{n}",
-                "n": n,
-                "exact_k": k,
-                "status": "independent_verified_unsubmitted",
-                "priority_note": "Pre-existing upstream PR was already queued in open-goat/pequalnp-proofs; no duplicate PR opened and no discovery priority claimed.",
-                "generator": "tools/exactgen.py",
-                "template_credit": "Seonglae Cho (GitHub seonglae), merged proof V_meta_94657__k11.lean (PR #92490)",
-                "bytes": len(raw),
-                "sha256": sha(raw),
-                "claim": f"Exact fan-in-2 AND/OR/NOT circuit size of the {n}-input Boolean function with truth table {t_val} is {k}.",
-            })
-        else:
-            nm = re.search(r"HasCircuitSize\s+(\d+)", stmt)
-            n = int(nm.group(1))
-            tm = re.search(r"Nat\.testBit\s+(\([^)]+\)|\d+)", stmt)
-            t_expr = tm.group(1) if tm else "?"
-            tier = "tier1_freeaig" if "FreeAIG" in txt else "tier2_lowerbin_dag"
-            gen = "tools/mono7gen.py" if tier == "tier1_freeaig" else "tools/mono7gen.py (via tools/mono7_dag.py)"
-            tcred = (
-                "GitHub user xyzzyy, merged proof L_meta_91654.lean (PR #88922)"
-                if tier == "tier1_freeaig"
-                else "Seonglae Cho (GitHub seonglae), merged proof V_meta_94657__k11.lean (PR #92490)"
-            )
-            entries.append({
-                "step": unit,
-                "file": arc_path,
-                "theorem": thm,
-                "family": f"mono{n}",
-                "n": n,
-                "backend": tier,
-                "status": "independent_verified_unsubmitted",
-                "priority_note": "Pre-existing upstream PR was already queued in open-goat/pequalnp-proofs; no duplicate PR opened and no discovery priority claimed.",
-                "generator": gen,
-                "template_credit": tcred,
-                "bytes": len(raw),
-                "sha256": sha(raw),
-                "claim": f"NOT gates save nothing for the {n}-input monotone Boolean function with truth table {t_expr}.",
-            })
+    with zipfile.ZipFile(v2_zip) as zf:
+        v2_col = json.loads(zf.read("pequalnp-contributions-v2.0.0/collection.json").decode("utf-8"))
+        for item in v2_col["independent_verified"]:
+            arc = item["file"]
+            raw = zf.read("pequalnp-contributions-v2.0.0/" + arc)
+            assert len(raw) == item["bytes"] and sha(raw) == item["sha256"], f"v2 mismatch: {arc}"
+            file_map[arc] = raw
+            entries.append(item)
     return entries, file_map
 
 
@@ -463,7 +410,7 @@ def main():
         zero_pr_out.append(entry)
 
     # 3. Independently verified proofs (32 v2 + L-lib-25649)
-    indep_entries, indep_files = parse_v2_independent_proofs()
+    indep_entries, indep_files = parse_v2_independent_proofs(Path("/tmp/pnp-goal/v2.zip"))
     files.update(indep_files)
     for ex in EXTRA_INDEPENDENT:
         raw = (L / ex["src_rel"]).read_bytes()
