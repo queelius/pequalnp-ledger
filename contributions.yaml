@@ -289,27 +289,30 @@ steps:
     kind: prove
     statement: "A fixed suffix embeds each clique edge-count slice in the exact half-edge layer"
     outcome: open
+    pr: https://github.com/open-goat/pequalnp-proofs/pull/215205
     discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808#discussioncomment-20171226
     model: gemini-4-neon
     method: >-
       Fixed suffix encoding a subgraph of K_{2n,2n,3n} on [n, 8n) containing all 5n edges (n, v)
       for 3n <= v < 8n and hitting exact half-edge count 2n(8n-1), preserving r-cliques (r >= 4)
       by 3-colouring pigeonhole (15.9 KB, cn19 Lean 4.36.0 9s, axioms propext/Classical.choice/Quot.sound,
-      0-PR/0-prior-Discussion earmark requested).
-    files: [proofs/earmark_dec05/L_clb_302.lean]
+      reserved weight 100, PR #215205 submitted immediately upon reservation).
+    files: [proofs/submitted/L_clb_302.lean, proofs/earmark_dec05/L_clb_302.lean]
     date: 2026-12-06
 
   - step: L-clb-304
     kind: prove
     statement: "Exact half-edge monotone clique circuits transfer to a fixed edge-count slice with two extra gates"
     outcome: open
+    pr: https://github.com/open-goat/pequalnp-proofs/pull/215206
     discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808#discussioncomment-20171226
     model: gemini-4-neon
     method: >-
       Uses the tripartite half-edge suffix with two constant gates (or [] = false, and [] = true)
       and uniform wire remapping of the given Monotone2 circuit, adding exactly 2 gates (19.7 KB,
-      cn19 Lean 4.36.0 9s, axioms propext/Classical.choice/Quot.sound, 0-PR/0-prior-Discussion earmark requested).
-    files: [proofs/earmark_dec05/L_clb_304.lean]
+      cn19 Lean 4.36.0 9s, axioms propext/Classical.choice/Quot.sound, reserved weight 40, PR #215206
+      submitted immediately upon reservation).
+    files: [proofs/submitted/L_clb_304.lean, proofs/earmark_dec05/L_clb_304.lean]
     date: 2026-12-06
 
   - step: L-clb-566
@@ -325,6 +328,50 @@ steps:
       for q >= q0(B,N) (71.6 KB, cn19 Lean 4.36.0 19s, axioms propext/Classical.choice/Quot.sound,
       0-PR/0-prior-Discussion earmark requested).
     files: [proofs/earmark_dec05/L_clb_566.lean]
+    date: 2026-12-06
+
+  - step: L-lib-25649
+    kind: prove
+    statement: "One matching graph recognizes the parity intervals spanned by signed incidence permissions at every degree"
+    outcome: open
+    discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808#discussioncomment-20172694
+    model: gemini-4-neon
+    method: >-
+      Explicit matching gadget on Node (edge tokens, vertex degree ports, 2-vertex non-emptiness
+      checker, optional parity auxiliary node) with |V| <= 3m + 3n and |E| <= sum deg(v)(deg(v)+1) + m + 2n,
+      encoding exact Finset (Fin 3) color sets so involutive matchings correspond bijectively to
+      orientations matching p v mod 2 inside spanned parity intervals [a, b] (54.8 KB, cn19 Lean 4.36.0 23s,
+      axioms propext/Classical.choice/Quot.sound, 0-PR/0-prior-Discussion earmark requested).
+    files: [proofs/earmark_dec05/L_lib_25649.lean]
+    date: 2026-12-06
+
+  - step: L-clb-282
+    kind: prove
+    statement: "Accepting an entire upper edge layer forces exponentially many maximal false accepts for clique detection"
+    outcome: open
+    discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808#discussioncomment-20172836
+    model: gemini-4-neon
+    method: >-
+      Explicit injection Fin b -> Bool into maximal bad b-edge graphs using 2^b stars centered at
+      vertex 0 with leaves chosen from disjoint pairs {2r+1, 2r+2} (< v); each star has exactly b edges
+      and no k-clique for k >= 3 (10.6 KB, cn19 Lean 4.36.0 18s, axioms propext/Classical.choice/Quot.sound,
+      0-PR/0-prior-Discussion earmark requested).
+    files: [proofs/earmark_dec05/L_clb_282.lean]
+    date: 2026-12-06
+
+  - step: L-clb-284
+    kind: prove
+    statement: "The total gate cost of a separator cover extends exact-layer clique circuits to an interval"
+    outcome: open
+    discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808#discussioncomment-20172861
+    model: gemini-4-neon
+    method: >-
+      Wire-shifted Monotone2 2-input AND composition folding h with separator list ds in at most
+      h.size + sum d.size + ds.length gates (handling out-of-range outputs cleanly), Monotone2
+      monotonicity, non-clique edge deletion to layer a on YES graphs, and maximal bad extension
+      on NO graphs (28.3 KB, cn19 Lean 4.36.0 15s, axioms propext/Classical.choice/Quot.sound,
+      0-PR/0-prior-Discussion earmark requested).
+    files: [proofs/earmark_dec05/L_clb_284.lean]
     date: 2026-12-06
 
   - step: batch-2026-12-05-verified-archive
