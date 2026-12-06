@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Automated branch-and-prune Lean 4 proof generator & submitter for pequalnp
-NO-two-walker (w=100 and w=200) instances on n-vertex directed graphs:
+Pure List-Bool branch-and-prune Lean 4 proof generator for NO-two-walker instances
+of any size (n = 5..25):
   ¬ (∃ p q : ℕ → ℕ, p 0 = p0 ∧ q 0 = q0 ∧
         (∀ i, p (i+1) ∈ N.getD (p i) [] ∧ q (i+1) ∈ N.getD (q i) []) ∧
         (∀ i j, p i ≠ q j))
-Uses a tiny 15-40 node branch-and-prune certificate (deadP / deadQ / split v k1 k2)
-verified in pure kernel `decide` — zero sorry, standard axioms only.
+Uses explicit dead-end elimination (dropP/dropQ) + case split (split v k1 k2) over
+List Bool — ZERO Nat.pow/div/mod arithmetic, shallow recursion, pure kernel `decide`.
 """
 import ast, json, os, re, subprocess, sys
 
@@ -23,65 +23,94 @@ def parse_nowalk_skeleton(text):
     thm_header = text[idx_thm:idx_by + len(":= by")]
     return mod, N, p0, q0, thm_header, N_str
 
-def prune_steps(N, m):
+def prune_trace(N, mask):
+    """Return (final_mask, list_of_dropped_vertices_in_order)."""
     n = len(N)
-    steps = 0
-    for _ in range(n):
-        nxt = 0
+    drops = []
+    changed = True
+    while changed:
+        changed = False
         for v in range(n):
-            if (m >> v) & 1 and any((m >> u) & 1 for u in N[v]):
-                nxt |= (1 << v)
-        if nxt == m:
-            break
-        m = nxt
-        steps += 1
-    return m, steps
+            if (mask >> v) & 1:
+                if not any((mask >> u) & 1 for u in N[v]):
+                    mask &= ~(1 << v)
+                    drops.append(v)
+                    changed = True
+    return mask, drops
 
-def solve_cert(N, p0, q0, A, B):
+def wrap_drops(kind, drops, inner):
+    cur = inner
+    for v in reversed(drops):
+        cur = (kind, v, cur)
+    return cur
+
+def solve_cert(N, p0, q0, A, B, budget=800):
+    if budget <= 0:
+        return None, 0
+    A, dA = prune_trace(N, A)
     if not ((A >> p0) & 1):
-        return ("deadP",), 1
+        return wrap_drops("dropP", dA, ("deadP",)), len(dA) + 1
+    B, dB = prune_trace(N, B)
     if not ((B >> q0) & 1):
-        return ("deadQ",), 1
+        return wrap_drops("dropP", dA, wrap_drops("dropQ", dB, ("deadQ",))), len(dA) + len(dB) + 1
+
     n = len(N)
     both = A & B
+    prefix_cost = len(dA) + len(dB)
+    rem = budget - prefix_cost - 1
+    if rem <= 0:
+        return None, 0
+
+    # Check mandatory vertices first
     for v in range(n):
         if (both >> v) & 1:
-            A1, ka = prune_steps(N, A & ~(1 << v))
+            A1, d1 = prune_trace(N, A & ~(1 << v))
             if not ((A1 >> p0) & 1):
-                B2, kb = prune_steps(N, B & ~(1 << v))
-                sub, cnt = solve_cert(N, p0, q0, A, B2)
-                return ("split", v, ka, kb, ("deadP",), sub), cnt + 2
-            B2, kb = prune_steps(N, B & ~(1 << v))
+                sub, cnt = solve_cert(N, p0, q0, A, B & ~(1 << v), rem - len(d1) - 1)
+                if sub is None:
+                    return None, 0
+                node = ("split", v, wrap_drops("dropP", d1, ("deadP",)), sub)
+                return wrap_drops("dropP", dA, wrap_drops("dropQ", dB, node)), prefix_cost + 1 + len(d1) + 1 + cnt
+            B2, d2 = prune_trace(N, B & ~(1 << v))
             if not ((B2 >> q0) & 1):
-                sub, cnt = solve_cert(N, p0, q0, A1, B)
-                return ("split", v, ka, kb, sub, ("deadQ",)), cnt + 2
+                sub, cnt = solve_cert(N, p0, q0, A & ~(1 << v), B, rem - len(d2) - 1)
+                if sub is None:
+                    return None, 0
+                node = ("split", v, sub, wrap_drops("dropQ", d2, ("deadQ",)))
+                return wrap_drops("dropP", dA, wrap_drops("dropQ", dB, node)), prefix_cost + 1 + len(d2) + 1 + cnt
+
     cands = [v for v in range(n) if (both >> v) & 1]
     if not cands:
         return None, 0
+
     def score(v):
-        A1, _ = prune_steps(N, A & ~(1 << v))
-        B2, _ = prune_steps(N, B & ~(1 << v))
+        A1, _ = prune_trace(N, A & ~(1 << v))
+        B2, _ = prune_trace(N, B & ~(1 << v))
         return A1.bit_count() + B2.bit_count()
+
     v = min(cands, key=score)
-    A1, ka = prune_steps(N, A & ~(1 << v))
-    B2, kb = prune_steps(N, B & ~(1 << v))
-    s1, c1 = solve_cert(N, p0, q0, A1, B)
+    s1, c1 = solve_cert(N, p0, q0, A & ~(1 << v), B, rem)
     if s1 is None:
         return None, 0
-    s2, c2 = solve_cert(N, p0, q0, A, B2)
+    s2, c2 = solve_cert(N, p0, q0, A, B & ~(1 << v), rem - c1)
     if s2 is None:
         return None, 0
-    return ("split", v, ka, kb, s1, s2), c1 + c2 + 1
+    node = ("split", v, s1, s2)
+    return wrap_drops("dropP", dA, wrap_drops("dropQ", dB, node)), prefix_cost + 1 + c1 + c2
 
 def fmt_cert(t):
     if t[0] == "deadP":
         return ".deadP"
     elif t[0] == "deadQ":
         return ".deadQ"
+    elif t[0] == "dropP":
+        return f"(.dropP {t[1]} {fmt_cert(t[2])})"
+    elif t[0] == "dropQ":
+        return f"(.dropQ {t[1]} {fmt_cert(t[2])})"
     else:
-        return f"(.split {t[1]} {t[2]} {t[3]} {fmt_cert(t[4])} {fmt_cert(t[5])})"
+        return f"(.split {t[1]} {fmt_cert(t[2])} {fmt_cert(t[3])})"
 
-def render_lean(mod, N_str, p0, q0, ka0, kb0, cert_str, thm_header):
+def render_lean(mod, N_str, n, p0, q0, cert_str, thm_header):
     ns = f"PEqualNP.Outside.{mod}"
     return f"""import Mathlib
 import PEqualNP.Defs
@@ -90,83 +119,101 @@ namespace {ns}
 
 private def N : List (List ℕ) := {N_str}
 
-private def bit (m j : ℕ) : Bool := (m / 2 ^ j) % 2 == 1
-
-private def toMask (f : ℕ → Bool) : ℕ → ℕ
-  | 0 => 0
-  | k + 1 => toMask f k + if f k then 2 ^ k else 0
-
-private lemma toMask_lt (f : ℕ → Bool) (k : ℕ) : toMask f k < 2 ^ k := by
-  induction k with
-  | zero => simp [toMask]
-  | succ k ih =>
-      simp only [toMask, Nat.pow_succ]
-      split_ifs <;> omega
-
-private lemma bit_toMask (f : ℕ → Bool) (k j : ℕ) (hj : j < k) :
-    bit (toMask f k) j = f j := by
-  induction k with
-  | zero => omega
-  | succ k ih =>
-      simp only [toMask, bit]
-      by_cases hjk : j < k
-      · have hpos : 0 < 2 ^ j := Nat.pow_pos (by decide)
-        have hpow : 2 ^ k = 2 ^ j * 2 ^ (k - j) := by
-          rw [← Nat.pow_add, Nat.add_sub_of_le (le_of_lt hjk)]
-        have heven : 2 ∣ 2 ^ (k - j) := by
-          have hd : k - j = (k - j - 1) + 1 := by omega
-          rw [hd, Nat.pow_succ]; exact dvd_mul_left 2 _
-        split_ifs with hfk
-        · rw [hpow, Nat.add_mul_div_left _ _ hpos]
-          rcases heven with ⟨q, hq⟩
-          rw [hq, Nat.add_mul_mod_self_left]
-          exact ih hjk
-        · rw [Nat.add_zero]; exact ih hjk
-      · have hjeq : j = k := by omega
-        subst hjeq
-        have hlt := toMask_lt f j
-        have hpos : 0 < 2 ^ j := Nat.pow_pos (by decide)
-        split_ifs with hfk
-        · rw [hfk, show toMask f j + 2 ^ j = toMask f j + 2 ^ j * 1 by omega,
-              Nat.add_mul_div_left _ _ hpos, Nat.div_eq_of_lt hlt]
-          rfl
-        · rw [Nat.add_zero, Nat.div_eq_of_lt hlt]
-          cases hfv : f j
-          · rfl
-          · exact absurd hfv hfk
-
-private def rm (m v : ℕ) : ℕ :=
-  toMask (fun u => bit m u && u != v) N.length
-
-private def pruneStep (m : ℕ) : ℕ :=
-  toMask (fun v => bit m v && (N.getD v []).any (fun u => bit m u)) N.length
-
-private def iterPrune : ℕ → ℕ → ℕ
-  | 0, m => m
-  | k + 1, m => iterPrune k (pruneStep m)
-
 private inductive Cert where
   | deadP
   | deadQ
-  | split (v ka kb : ℕ) (k1 k2 : Cert)
+  | dropP (v : ℕ) (k : Cert)
+  | dropQ (v : ℕ) (k : Cert)
+  | split (v : ℕ) (k1 k2 : Cert)
 
-private def checkCert (p0 q0 : ℕ) (A B : ℕ) : Cert → Bool
-  | .deadP => !(bit A p0)
-  | .deadQ => !(bit B q0)
-  | .split v ka kb k1 k2 =>
-      checkCert p0 q0 (iterPrune ka (rm A v)) B k1 &&
-      checkCert p0 q0 A (iterPrune kb (rm B v)) k2
+private def checkCert (p0 q0 : ℕ) (A B : List Bool) : Cert → Bool
+  | .deadP => !(A.getD p0 false)
+  | .deadQ => !(B.getD q0 false)
+  | .dropP v k =>
+      (N.getD v []).all (fun u => !(A.getD u false)) &&
+      checkCert p0 q0 (A.set v false) B k
+  | .dropQ v k =>
+      (N.getD v []).all (fun u => !(B.getD u false)) &&
+      checkCert p0 q0 A (B.set v false) k
+  | .split v k1 k2 =>
+      checkCert p0 q0 (A.set v false) B k1 &&
+      checkCert p0 q0 A (B.set v false) k2
 
-private def initA : ℕ := iterPrune {ka0} (toMask (fun u => u != {q0}) N.length)
-private def initB : ℕ := iterPrune {kb0} (toMask (fun u => u != {p0}) N.length)
+private def initA : List Bool := (List.replicate {n} true).set {q0} false
+private def initB : List Bool := (List.replicate {n} true).set {p0} false
 
 private def mainCert : Cert :=
   {cert_str}
 
-private lemma N_bounds : ∀ v ∈ List.range N.length, ∀ u ∈ N.getD v [], u < N.length := by
+private lemma mainCert_ok : checkCert {p0} {q0} initA initB mainCert = true := by
   decide
 
-private lemma mainCert_ok : checkCert {p0} {q0} initA initB mainCert = true := by
+private lemma set_false_ok {{A : List Bool}} {{f : ℕ → Bool}} {{v : ℕ}}
+    (hA : ∀ u, f u = true → A.getD u false = true) (hfv : f v = false) :
+    ∀ u, f u = true → (A.set v false).getD u false = true := by
+  intro u hfu
+  have huv : u ≠ v := by rintro rfl; rw [hfv] at hfu; cases hfu
+  have h1 := hA u hfu
+  by_cases hlt : u < A.length
+  · rw [List.getD_eq_getElem _ _ (by simp [hlt]), List.getElem_set]
+    rw [if_neg (Ne.symm huv), ← List.getD_eq_getElem _ _ hlt]
+    exact h1
+  · rw [List.getD_eq_default _ _ (by omega)] at h1; cases h1
+
+private lemma checkCert_sound (fp fq : ℕ → Bool) (p0 q0 : ℕ)
+    (hp0 : fp p0 = true) (hq0 : fq q0 = true)
+    (hdisj : ∀ v, fp v = true → fq v = true → False)
+    (hcp : ∀ v, fp v = true → ∃ u ∈ N.getD v [], fp u = true)
+    (hcq : ∀ v, fq v = true → ∃ u ∈ N.getD v [], fq u = true) :
+    ∀ (cert : Cert) (A B : List Bool),
+      (∀ u, fp u = true → A.getD u false = true) →
+      (∀ u, fq u = true → B.getD u false = true) →
+      checkCert p0 q0 A B cert = true → False := by
+  intro cert
+  induction cert with
+  | deadP =>
+      intro A B hA _ hc
+      simp only [checkCert, Bool.not_eq_true'] at hc
+      have := hA p0 hp0; rw [hc] at this; cases this
+  | deadQ =>
+      intro A B _ hB hc
+      simp only [checkCert, Bool.not_eq_true'] at hc
+      have := hB q0 hq0; rw [hc] at this; cases this
+  | dropP v k ih =>
+      intro A B hA hB hc
+      simp only [checkCert, Bool.and_eq_true, List.all_eq_true, Bool.not_eq_true'] at hc
+      have hfv : fp v = false := by
+        cases h : fp v
+        · rfl
+        · rcases hcp v h with ⟨u, hu_mem, hu_f⟩
+          have h1 := hc.1 u hu_mem
+          have h2 := hA u hu_f
+          rw [h1] at h2; cases h2
+      exact ih (A.set v false) B (set_false_ok hA hfv) hB hc.2
+  | dropQ v k ih =>
+      intro A B hA hB hc
+      simp only [checkCert, Bool.and_eq_true, List.all_eq_true, Bool.not_eq_true'] at hc
+      have hfv : fq v = false := by
+        cases h : fq v
+        · rfl
+        · rcases hcq v h with ⟨u, hu_mem, hu_f⟩
+          have h1 := hc.1 u hu_mem
+          have h2 := hB u hu_f
+          rw [h1] at h2; cases h2
+      exact ih A (B.set v false) hA (set_false_ok hB hfv) hc.2
+  | split v k1 k2 ih1 ih2 =>
+      intro A B hA hB hc
+      simp only [checkCert, Bool.and_eq_true] at hc
+      cases hfv : fp v with
+      | false => exact ih1 (A.set v false) B (set_false_ok hA hfv) hB hc.1
+      | true =>
+          have hfqv : fq v = false := by
+            cases h : fq v
+            · rfl
+            · exact absurd h (fun hh => hdisj v hfv hh)
+          exact ih2 A (B.set v false) hA (set_false_ok hB hfqv) hc.2
+
+private lemma N_bounds : ∀ v ∈ List.range N.length, ∀ u ∈ N.getD v [], u < N.length := by
   decide
 
 private lemma walk_lt {{w : ℕ → ℕ}} (hw0 : w 0 < N.length)
@@ -175,63 +222,6 @@ private lemma walk_lt {{w : ℕ → ℕ}} (hw0 : w 0 < N.length)
   induction i with
   | zero => exact hw0
   | succ i ih => exact N_bounds (w i) (List.mem_range.mpr ih) (w (i + 1)) (hstep i)
-
-private lemma iterPrune_preserves (f : ℕ → Bool)
-    (hclosed : ∀ v < N.length, f v = true → ∃ u ∈ N.getD v [], u < N.length ∧ f u = true) :
-    ∀ (k m : ℕ), (∀ v < N.length, f v = true → bit m v = true) →
-      ∀ v < N.length, f v = true → bit (iterPrune k m) v = true := by
-  intro k
-  induction k with
-  | zero => intro m hm v hv hf; exact hm v hv hf
-  | succ k ih =>
-      intro m hm
-      apply ih (pruneStep m)
-      intro v hv hf
-      rw [pruneStep, bit_toMask _ N.length v hv, Bool.and_eq_true]
-      refine ⟨hm v hv hf, ?_⟩
-      rcases hclosed v hv hf with ⟨u, hu_mem, hu_lt, hu_f⟩
-      exact List.any_eq_true.mpr ⟨u, hu_mem, hm u hu_lt hu_f⟩
-
-private lemma checkCert_sound (fp fq : ℕ → Bool) (p0 q0 : ℕ)
-    (hp0_lt : p0 < N.length) (hq0_lt : q0 < N.length)
-    (hp0 : fp p0 = true) (hq0 : fq q0 = true)
-    (hdisj : ∀ v, fp v = true → fq v = true → False)
-    (hcp : ∀ v < N.length, fp v = true → ∃ u ∈ N.getD v [], u < N.length ∧ fp u = true)
-    (hcq : ∀ v < N.length, fq v = true → ∃ u ∈ N.getD v [], u < N.length ∧ fq u = true) :
-    ∀ (cert : Cert) (A B : ℕ),
-      (∀ v < N.length, fp v = true → bit A v = true) →
-      (∀ v < N.length, fq v = true → bit B v = true) →
-      checkCert p0 q0 A B cert = true → False := by
-  intro cert
-  induction cert with
-  | deadP =>
-      intro A B hA _ hc
-      simp only [checkCert, Bool.not_eq_true'] at hc
-      have := hA p0 hp0_lt hp0
-      rw [hc] at this; cases this
-  | deadQ =>
-      intro A B _ hB hc
-      simp only [checkCert, Bool.not_eq_true'] at hc
-      have := hB q0 hq0_lt hq0
-      rw [hc] at this; cases this
-  | split v ka kb k1 k2 ih1 ih2 =>
-      intro A B hA hB hc
-      simp only [checkCert, Bool.and_eq_true] at hc
-      cases hfv : fp v with
-      | false =>
-          apply ih1 (iterPrune ka (rm A v)) B _ hB hc.1
-          apply iterPrune_preserves fp hcp ka (rm A v)
-          intro u hu hfu
-          rw [rm, bit_toMask _ N.length u hu, Bool.and_eq_true, bne_iff_ne]
-          refine ⟨hA u hu hfu, ?_⟩
-          rintro rfl; rw [hfv] at hfu; cases hfu
-      | true =>
-          apply ih2 A (iterPrune kb (rm B v)) hA _ hc.2
-          apply iterPrune_preserves fq hcq kb (rm B v)
-          intro u hu hfu
-          rw [rm, bit_toMask _ N.length u hu, Bool.and_eq_true, bne_iff_ne]
-          refine ⟨hB u hu hfu, ?_⟩
-          rintro rfl; exact hdisj u hfv hfu
 
 end {ns}
 
@@ -242,9 +232,9 @@ end {ns}
   have hp0_lt : {p0} < {ns}.N.length := by decide
   have hq0_lt : {q0} < {ns}.N.length := by decide
   have hp_lt : ∀ i, p i < {ns}.N.length :=
-    {ns}.walk_lt (hp0 ▸ hp0_lt) (fun i => (hstep i).1)
+    {ns}.walk_lt (by rw [hp0]; exact hp0_lt) (fun i => (hstep i).1)
   have hq_lt : ∀ j, q j < {ns}.N.length :=
-    {ns}.walk_lt (hq0 ▸ hq0_lt) (fun j => (hstep j).2)
+    {ns}.walk_lt (by rw [hq0]; exact hq0_lt) (fun j => (hstep j).2)
   let fp : ℕ → Bool := fun v => decide (∃ i, p i = v)
   let fq : ℕ → Bool := fun v => decide (∃ j, q j = v)
   have hfp_p0 : fp {p0} = true := decide_eq_true ⟨0, hp0⟩
@@ -255,31 +245,37 @@ end {ns}
     rcases h1 with ⟨i, hi⟩
     rcases h2 with ⟨j, hj⟩
     exact hdisj i j (hi.trans hj.symm)
-  have hfp_closed : ∀ v < {ns}.N.length, fp v = true →
-      ∃ u ∈ {ns}.N.getD v [], u < {ns}.N.length ∧ fp u = true := by
-    intro v _ hfv
+  have hfp_closed : ∀ v, fp v = true → ∃ u ∈ {ns}.N.getD v [], fp u = true := by
+    intro v hfv
     rw [decide_eq_true_eq] at hfv
     rcases hfv with ⟨i, hi⟩
-    exact ⟨p (i + 1), hi ▸ (hstep i).1, hp_lt (i + 1), decide_eq_true ⟨i + 1, rfl⟩⟩
-  have hfq_closed : ∀ v < {ns}.N.length, fq v = true →
-      ∃ u ∈ {ns}.N.getD v [], u < {ns}.N.length ∧ fq u = true := by
-    intro v _ hfv
+    exact ⟨p (i + 1), hi ▸ (hstep i).1, decide_eq_true ⟨i + 1, rfl⟩⟩
+  have hfq_closed : ∀ v, fq v = true → ∃ u ∈ {ns}.N.getD v [], fq u = true := by
+    intro v hfv
     rw [decide_eq_true_eq] at hfv
     rcases hfv with ⟨j, hj⟩
-    exact ⟨q (j + 1), hj ▸ (hstep j).2, hq_lt (j + 1), decide_eq_true ⟨j + 1, rfl⟩⟩
-  have hA0 : ∀ v < {ns}.N.length, fp v = true → {ns}.bit {ns}.initA v = true := by
-    apply {ns}.iterPrune_preserves fp hfp_closed {ka0}
-    intro v hv hfv
-    rw [{ns}.bit_toMask _ {ns}.N.length v hv, bne_iff_ne]
-    rintro rfl
-    exact hfpq_disj {q0} hfv hfq_q0
-  have hB0 : ∀ v < {ns}.N.length, fq v = true → {ns}.bit {ns}.initB v = true := by
-    apply {ns}.iterPrune_preserves fq hfq_closed {kb0}
-    intro v hv hfv
-    rw [{ns}.bit_toMask _ {ns}.N.length v hv, bne_iff_ne]
-    rintro rfl
-    exact hfpq_disj {p0} hfp_p0 hfv
-  exact {ns}.checkCert_sound fp fq {p0} {q0} hp0_lt hq0_lt hfp_p0 hfq_q0
+    exact ⟨q (j + 1), hj ▸ (hstep j).2, decide_eq_true ⟨j + 1, rfl⟩⟩
+  have hA0 : ∀ u, fp u = true → {ns}.initA.getD u false = true := by
+    apply {ns}.set_false_ok
+    · intro u hfu
+      rw [decide_eq_true_eq] at hfu
+      rcases hfu with ⟨i, rfl⟩
+      have hlt : p i < {n} := hp_lt i
+      rw [List.getD_eq_getElem _ _ (by simp [hlt]), List.getElem_replicate]
+    · rw [decide_eq_false_iff_not]
+      rintro ⟨i, hi⟩
+      exact hdisj i 0 (hi.trans hq0.symm)
+  have hB0 : ∀ u, fq u = true → {ns}.initB.getD u false = true := by
+    apply {ns}.set_false_ok
+    · intro u hfu
+      rw [decide_eq_true_eq] at hfu
+      rcases hfu with ⟨j, rfl⟩
+      have hlt : q j < {n} := hq_lt j
+      rw [List.getD_eq_getElem _ _ (by simp [hlt]), List.getElem_replicate]
+    · rw [decide_eq_false_iff_not]
+      rintro ⟨j, hj⟩
+      exact hdisj 0 j (hp0.trans hj.symm)
+  exact {ns}.checkCert_sound fp fq {p0} {q0} hfp_p0 hfq_q0
     hfpq_disj hfp_closed hfq_closed {ns}.mainCert {ns}.initA {ns}.initB hA0 hB0 {ns}.mainCert_ok
 """
 
@@ -292,7 +288,6 @@ def process_one(repo_dir, sid, archive_dir):
         text=True,
     )
     if json.loads(pr_out):
-        print(f"[SKIP] {sid}: PR already exists", flush=True)
         return "skip_pr"
     subprocess.run(["git", "-C", repo_dir, "checkout", "--detach", "upstream/main"],
                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -302,7 +297,6 @@ def process_one(repo_dir, sid, archive_dir):
     )
     out = res.stdout + res.stderr
     if "LEASE " not in out:
-        print(f"[NO_LEASE] {sid}: {out.strip().splitlines()[-1] if out.strip() else 'empty'}", flush=True)
         return "no_lease"
     m_pts = re.search(r"TERMS\s+.*", out)
     terms = m_pts.group(0) if m_pts else ""
@@ -314,15 +308,12 @@ def process_one(repo_dir, sid, archive_dir):
     assert mod2 == mod
     n = len(N)
     allm = (1 << n) - 1
-    A0, ka0 = prune_steps(N, allm & ~(1 << q0))
-    B0, kb0 = prune_steps(N, allm & ~(1 << p0))
-    cert, cnt = solve_cert(N, p0, q0, A0, B0)
-    if cert is None or cnt > 400:
-        print(f"[TOO_BIG_OR_SAT] {sid}: n={n}, cnt={cnt}, releasing!", flush=True)
+    cert, cnt = solve_cert(N, p0, q0, allm & ~(1 << q0), allm & ~(1 << p0), budget=800)
+    if cert is None:
         subprocess.run(["tools/pnp.sh", "release", sid, "other"], cwd=repo_dir, env=env)
         os.remove(fpath)
         return "unverified"
-    lean_src = render_lean(mod, N_str, p0, q0, ka0, kb0, fmt_cert(cert), thm_header)
+    lean_src = render_lean(mod, N_str, n, p0, q0, fmt_cert(cert), thm_header)
     with open(fpath, "w") as f:
         f.write(lean_src)
     chk = subprocess.run(
@@ -330,7 +321,7 @@ def process_one(repo_dir, sid, archive_dir):
         cwd=repo_dir, env=env, text=True, capture_output=True
     )
     if chk.returncode != 0:
-        print(f"[CHECK_FAIL] {sid}:\n{(chk.stdout + chk.stderr)[-1000:]}", flush=True)
+        print(f"[CHECK_FAIL] {sid}:\n{(chk.stdout + chk.stderr)[-800:]}", flush=True)
         subprocess.run(["tools/pnp.sh", "release", sid, "other"], cwd=repo_dir, env=env)
         os.remove(fpath)
         return "check_fail"
@@ -349,14 +340,13 @@ def process_one(repo_dir, sid, archive_dir):
         f.write(lean_src)
     subprocess.run(["git", "-C", repo_dir, "checkout", "--detach", "upstream/main"],
                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    print(f"[SUBMITTED] {sid} (n={n}, cert={cnt}) {terms} -> {pr_url}", flush=True)
+    print(f"[SUBMITTED] {sid} (nowalk n={n}, cert={cnt}) {terms} -> {pr_url}", flush=True)
     return pr_url
 
 if __name__ == "__main__":
     repo_dir = sys.argv[1]
     archive_dir = "/home/spinoza/github/research/pequalnp/ledger/proofs/submitted"
-    sids = sys.argv[2:]
-    for sid in sids:
+    for sid in sys.argv[2:]:
         r = process_one(repo_dir, sid, archive_dir)
-        if r == "check_fail" or r == "submit_fail":
+        if r in ("check_fail", "submit_fail"):
             sys.exit(1)

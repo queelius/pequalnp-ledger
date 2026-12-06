@@ -186,7 +186,7 @@ private lemma walk_step {{L C : List ℕ}} (hC : 0 < C.length)
     rw [if_neg h1, if_neg h2]
     have hmod : (i + 1 - L.length) % C.length = ((i - L.length) % C.length + 1) % C.length := by
       have : i + 1 - L.length = (i - L.length) + 1 := by omega
-      rw [this, Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]
+      rw [this, Nat.add_mod, Nat.add_mod ((i - L.length) % C.length), Nat.mod_mod]
     rw [hmod]
     exact hCy ⟨(i - L.length) % C.length, Nat.mod_lt _ hC⟩
 
