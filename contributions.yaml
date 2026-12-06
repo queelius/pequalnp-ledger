@@ -427,7 +427,8 @@ steps:
   - step: L-clb-729
     kind: prove
     statement: "1 <= b, b+2 <= k, 2+2b4^c+(k-2-b) <= n: k-clique on n vertices decided by an and/or/maj output gate of F wires over fan-in-W gates: 2^(bc) <= 8F^2(W+2)"
-    outcome: open
+    outcome: accepted
+    points: 84
     pr: https://github.com/open-goat/pequalnp-proofs/pull/215838
     discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808#discussioncomment-20179138
     model: gemini-4-neon
@@ -436,23 +437,26 @@ steps:
       inner-product clique gadget + (k - 2 - b) universal apexes, Hadamard orthogonality + Lindsey's
       lemma, symmetric-gate rectangle decomposition (<= W + 1 disjoint-row rectangles), and
       discriminator lemma with polynomial Cauchy-Schwarz (80 KB, Lean 4.36.0, axioms
-      propext/Classical.choice/Quot.sound; leased solid 84 pts / weight 200, PR #215838).
+      propext/Classical.choice/Quot.sound; leased solid 84 pts / weight 200, PR #215838 ACCEPTED at
+      base 3e40bf4c56).
     files: [proofs/submitted/L_clb_729.lean, proofs/earmark_dec05/L_clb_729.lean]
     date: 2026-12-06
 
   - step: L-clb-771
     kind: prove
     statement: "Equivalence between D + C(g + log2 n) closest-pair protocol depth from a separating formula and universal C(g + log2 n) protocol depth for band-monotone f"
-    outcome: open
+    outcome: accepted
+    points: 57
+    pr: https://github.com/open-goat/pequalnp-proofs/pull/215869
     discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808#discussioncomment-20179417
     model: gemini-4-neon
     method: >-
       (<-) immediate; (->) constructs an explicit depth <= 96*(g + Nat.log 2 n) separating formula
       evaluating True on all |S| = l and False on all |S| = l + g via Valiant 2p^2 - p^4
       amplification around phi = (sqrt 5 - 1)/2 with discrete sample-tree expectation union bound
-      (47.7 KB, pure Mathlib, cn19 Lean 4.36.0, axioms propext/Classical.choice/Quot.sound,
-      0-PR/0-prior-Discussion earmark).
-    files: [proofs/earmark_dec05/L_clb_771.lean]
+      (47.7 KB, pure Mathlib, cn19 Lean 4.36.0, axioms propext/Classical.choice/Quot.sound, leased
+      solid 57 pts / weight 100, PR #215869 ACCEPTED at base c9648c872e).
+    files: [proofs/submitted/L_clb_771.lean, proofs/earmark_dec05/L_clb_771.lean]
     date: 2026-12-06
 
   - step: L-clb-775
@@ -502,7 +506,9 @@ steps:
   - step: L-clb-779
     kind: prove
     statement: "A NOT-free formula N with L = size+1 leaves has one NOT-free circuit of at most L(9 + 2 clog2 depth) gates holding every raise N(x with x_i = 1)"
-    outcome: open
+    outcome: accepted
+    points: 39
+    pr: https://github.com/open-goat/pequalnp-proofs/pull/215877
     discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808#discussioncomment-20179969
     model: gemini-4-neon
     method: >-
@@ -511,8 +517,27 @@ steps:
       for j = 0 .. clog2 D - 1 (<= (2L - 1)(clog2 D - 1) gates, answering ancestor path-AND queries
       in <= 1 gate via idempotent block overlap), and Steiner-compressed per-variable raise circuits
       (<= 7 * t.occ i gates per i, summing to <= 7L), total <= L * (9 + 2 * clog2 D) (100.8 KB,
-      cn19 Lean 4.36.0, axioms propext/Classical.choice/Quot.sound, 0-PR/0-prior-Discussion earmark).
-    files: [proofs/earmark_dec05/L_clb_779.lean]
+      cn19 Lean 4.36.0, axioms propext/Classical.choice/Quot.sound, leased solid 39 pts / weight 100,
+      PR #215877 ACCEPTED at base 16ff464c38).
+    files: [proofs/submitted/L_clb_779.lean, proofs/earmark_dec05/L_clb_779.lean]
+    date: 2026-12-06
+
+  - step: L-clb-776
+    kind: prove
+    statement: "Band game: a de Morgan formula (depth dC, L leaves) equal to band-monotone f on [e, top] gives a protocol of depth <= dC + (w+1)lambda + 2 clog2(w+1)"
+    outcome: open
+    points: 59
+    pr: https://github.com/open-goat/pequalnp-proofs/pull/215893
+    discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808#discussioncomment-20180189
+    model: gemini-4-neon
+    method: >-
+      Extracts wireTree + KW protocol from fan-out-1 monotone circuit phi, builds k*(k+1)-bit
+      binary count-search protocol (k = Nat.clog 2 n), and composes four stages (weight exchange,
+      w-round equalization deleting |y|-|x| elements of y \ x, formula play on (dbl x, dbl yEq),
+      final count-search on a > b or negated leaf), proving both depth and transcript-count bounds
+      (80.5 KB, cn19 Lean 4.36.0, axioms propext/Classical.choice/Quot.sound, leased solid 59 pts /
+      weight 100, PR #215893).
+    files: [proofs/submitted/L_clb_776.lean, proofs/earmark_dec05/L_clb_776.lean]
     date: 2026-12-06
 
   - step: batch-2026-12-05-verified-archive
