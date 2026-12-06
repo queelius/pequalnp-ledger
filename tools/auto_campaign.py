@@ -18,6 +18,7 @@ LOG_PATH = Path("/tmp/pnp-goal/auto_campaign.log")
 
 sys.path.insert(0, str(TOOLS_DIR))
 import col3_batch
+import nae_neg_batch
 import nowalk_cert_batch
 import twowalk_batch
 
@@ -32,7 +33,7 @@ def curl_json(url: str):
     out = subprocess.check_output(["curl", "-sS", "--max-time", "20", url], text=True)
     return json.loads(out)
 
-def fetch_open_lib_ids(max_scan=600):
+def fetch_open_lib_ids(max_scan=1600):
     head = curl_json("https://data.pequalnp.com/head.json")
     ov = curl_json(f"https://data.pequalnp.com/{head['files']['map']}")
     lib_prog = next(p for p in ov["programs"] if p["key"] == "lib")
@@ -56,6 +57,11 @@ def probe_row(sid: str, enabled: dict):
         title = g.get("title", "")
         stmt = g.get("statement", "")
         w = int(g.get("weight") or 0)
+
+        if enabled["nae_neg"] and "not-all-equal" in title and stmt.strip().startswith("¬ ("):
+            sol = nae_neg_batch.can_solve_nae_neg(sid, stmt)
+            if sol is not None:
+                return (-1, -w, sol[0], sid, "nae_neg")
 
         if enabled["col3"] and "proper 3-colouring" in title and "¬ ∃ col" in stmt:
             m_E = re.search(r"E = (\[.*?\]) →", stmt, re.S)
@@ -111,18 +117,18 @@ def git_sync_ledger(count: int):
         log(f"LEDGER_SYNC_ERR {e}")
 
 def main():
-    enabled = {"col3": True, "nowalk": True, "twowalk": True}
-    fails = {"col3": 0, "nowalk": 0, "twowalk": 0}
+    enabled = {"nae_neg": True, "col3": True, "nowalk": True, "twowalk": True}
+    fails = {"nae_neg": 0, "col3": 0, "nowalk": 0, "twowalk": 0}
     total_submitted = 0
     since_sync = 0
     tried_recent = {}  # sid -> last_try_ts
 
-    log("AUTO_CAMPAIGN started (engines: col3, nowalk, twowalk)")
+    log("AUTO_CAMPAIGN started (engines: nae_neg, col3, nowalk, twowalk)")
     while True:
         try:
             subprocess.run(["git", "-C", str(REPO_DIR), "fetch", "upstream", "--quiet"],
                            check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            sids = fetch_open_lib_ids(max_scan=600)
+            sids = fetch_open_lib_ids(max_scan=1600)
             now = time.time()
             # Filter out anything already archived or attempted in last 30 min
             fresh = []
@@ -136,7 +142,7 @@ def main():
 
             cands = []
             with concurrent.futures.ThreadPoolExecutor(max_workers=16) as ex:
-                futs = [ex.submit(probe_row, sid, enabled) for sid in fresh[:400]]
+                futs = [ex.submit(probe_row, sid, enabled) for sid in fresh[:1200]]
                 for fut in concurrent.futures.as_completed(futs):
                     r = fut.result()
                     if r is not None:
@@ -157,7 +163,9 @@ def main():
                 if not enabled[eng]:
                     continue
                 tried_recent[sid] = time.time()
-                if eng == "col3":
+                if eng == "nae_neg":
+                    res = nae_neg_batch.process_one(str(REPO_DIR), sid, str(ARCHIVE_DIR))
+                elif eng == "col3":
                     res = col3_batch.process_one(str(REPO_DIR), sid, str(ARCHIVE_DIR))
                 elif eng == "nowalk":
                     res = nowalk_cert_batch.process_one(str(REPO_DIR), sid, str(ARCHIVE_DIR))
