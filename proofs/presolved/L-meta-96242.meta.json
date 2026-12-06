@@ -1,0 +1,13 @@
+{
+  "unit": "L-meta-96242",
+  "points": 184,
+  "file": "lean/PEqualNP/Outside/V_meta_96242__k11.lean",
+  "module": "PEqualNP.Outside.V_meta_96242__k11",
+  "kind": "value",
+  "value_k": 11,
+  "n": 7,
+  "mono_kind": "antimono",
+  "bytes": 187137,
+  "elapsed_s": 16.61,
+  "dag": "RESULT PROVED lb=10 subcubes=15 nodes=451 links=579"
+}

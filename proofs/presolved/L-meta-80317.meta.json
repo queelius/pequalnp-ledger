@@ -1,0 +1,19 @@
+{
+  "unit": "L-meta-80317",
+  "points": 45,
+  "priority": 1000,
+  "reserved": false,
+  "file": "lean/PEqualNP/Outside/L_meta_80317.lean",
+  "module": "PEqualNP.Outside.L_meta_80317",
+  "kind": "refute",
+  "value_k": null,
+  "size_bytes": 300652,
+  "lean_sec": 1809,
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "uncontested": true,
+  "desk_state": "paused"
+}

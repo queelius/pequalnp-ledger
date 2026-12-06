@@ -1,0 +1,19 @@
+{
+  "unit": "L-meta-100309",
+  "gap_id": "L-meta-100309",
+  "module": "PEqualNP.Outside.L_meta_100309",
+  "file": "lean/PEqualNP/Outside/L_meta_100309.lean",
+  "priority": 1000,
+  "reserved": true,
+  "desk_state": "open",
+  "pr_count": 0,
+  "bytes": 234787,
+  "verify_job": "j-67870ffe",
+  "verify_sec": 65,
+  "verify_threads": 4,
+  "axioms": ["propext", "Classical.choice", "Quot.sound"],
+  "guard": "PASS",
+  "statement_match": "exact_pnp_skeleton",
+  "family": "monotone5_1not_on_gate_refute_S9",
+  "author": "exact-builder"
+}

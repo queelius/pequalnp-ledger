@@ -1,0 +1,26 @@
+{
+  "unit": "L-meta-98950",
+  "gap_id": "L-meta-98950",
+  "module": "PEqualNP.Outside.L_meta_98950",
+  "file": "lean/PEqualNP/Outside/L_meta_98950.lean",
+  "priority": 1000,
+  "desk_state": "paused",
+  "pr_count": 0,
+  "bytes": 463016,
+  "verify_job": "j-9845b443",
+  "verify_sec": 4883,
+  "verify_threads": 4,
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "guard": "PASS",
+  "statement_match": "exact_pnp_skeleton",
+  "family": "wires_6in_2out_refute_S12",
+  "author": "exact-builder",
+  "points": 38,
+  "kind": "refute",
+  "value_k": null,
+  "uncontested": true
+}

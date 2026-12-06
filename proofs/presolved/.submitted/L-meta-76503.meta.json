@@ -1,0 +1,17 @@
+{
+  "unit": "L-meta-76503",
+  "points": 60,
+  "priority": 1000,
+  "reserved": true,
+  "file": "lean/PEqualNP/Outside/L_meta_76503.lean",
+  "module": "PEqualNP.Outside.L_meta_76503",
+  "kind": "refute",
+  "value_k": null,
+  "size_bytes": 298932,
+  "lean_sec": 1614,
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

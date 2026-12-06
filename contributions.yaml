@@ -349,7 +349,7 @@ steps:
   - step: L-clb-282
     kind: prove
     statement: "Accepting an entire upper edge layer forces exponentially many maximal false accepts for clique detection"
-    outcome: open
+    outcome: accepted
     pr: https://github.com/open-goat/pequalnp-proofs/pull/215440
     discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808#discussioncomment-20172836
     model: gemini-4-neon
@@ -357,14 +357,14 @@ steps:
       Explicit injection Fin b -> Bool into maximal bad b-edge graphs using 2^b stars centered at
       vertex 0 with leaves chosen from disjoint pairs {2r+1, 2r+2} (< v); each star has exactly b edges
       and no k-clique for k >= 3 (10.8 KB, cn19 Lean 4.36.0 18s, axioms propext/Classical.choice/Quot.sound,
-      reserved weight 100, PR #215440 submitted immediately upon reservation).
+      reserved weight 100, PR #215440 ACCEPTED & landed on upstream/main commit 7c0637f3b2).
     files: [proofs/submitted/L_clb_282.lean, proofs/earmark_dec05/L_clb_282.lean]
     date: 2026-12-06
 
   - step: L-clb-284
     kind: prove
     statement: "The total gate cost of a separator cover extends exact-layer clique circuits to an interval"
-    outcome: open
+    outcome: accepted
     pr: https://github.com/open-goat/pequalnp-proofs/pull/215441
     discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808#discussioncomment-20172861
     model: gemini-4-neon
@@ -373,7 +373,7 @@ steps:
       h.size + sum d.size + ds.length gates (handling out-of-range outputs cleanly), Monotone2
       monotonicity, non-clique edge deletion to layer a on YES graphs, and maximal bad extension
       on NO graphs (28.0 KB, cn19 Lean 4.36.0 15s, axioms propext/Classical.choice/Quot.sound,
-      reserved weight 100, PR #215441 submitted immediately upon reservation).
+      reserved weight 100, PR #215441 ACCEPTED & landed on upstream/main commit a22edd0611).
     files: [proofs/submitted/L_clb_284.lean, proofs/earmark_dec05/L_clb_284.lean]
     date: 2026-12-06
 
@@ -391,6 +391,108 @@ steps:
       for 121 + notCount C <= C.size (27.5 KB, cn19 Lean 4.36.0 18s, axioms
       propext/Classical.choice/Quot.sound, 0-PR/0-prior-Discussion earmark requested).
     files: [proofs/earmark_dec05/L_clb_291.lean]
+    date: 2026-12-06
+
+  - step: L-lib-25914
+    kind: refute
+    statement: "Refutation: 18-clause 17-variable NAE-SAT formula is not folded from any minimal list with fewer clauses"
+    outcome: open
+    discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808#discussioncomment-20178497
+    model: gemini-4-neon
+    method: >-
+      Certifies minimal NAE-UNSAT via 18 bitmask witnesses forcing Cp.length = 18 and a clause
+      bijection, proves every variable in Cp has degree >= 2 (preCount v <= degCl v / 2), certifies
+      via 32 split-assignment witnesses that all (>=2, >=2) splits of 6 degree-4/5 variables are
+      NAE-SAT (preCount v <= 1), and derives 18 <= 17 (54.6 KB, pure PEqualNP.Defs, cn19 Lean
+      4.36.0 13s, axioms propext/Classical.choice/Quot.sound, 0-PR/0-prior-Discussion earmark).
+    files: [proofs/earmark_dec05/L_lib_25914.lean]
+    date: 2026-12-06
+
+  - step: L-clb-733
+    kind: prove
+    statement: "3 <= k <= n: a circuit with a MOD 2 output gate and AND gates of inputs only, deciding k-clique on n vertices, has at least C(n,k) gates"
+    outcome: open
+    discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808#discussioncomment-20178754
+    model: gemini-4-neon
+    method: >-
+      ZMod 2 Moebius inversion over powersets of cliqueEdges n K showing every k-clique monomial
+      has coefficient 1 in the unique multilinear GF(2) polynomial of k-clique, forcing at least
+      n.choose k distinct AND gates (19.6 KB, cn19 Lean 4.36.0 12s, axioms
+      propext/Classical.choice/Quot.sound; on desk weight 100, currently held by another prover).
+    files: [proofs/earmark_dec05/L_clb_733.lean]
+    date: 2026-12-06
+
+  - step: L-clb-729
+    kind: prove
+    statement: "1 <= b, b+2 <= k, 2+2b4^c+(k-2-b) <= n: k-clique on n vertices decided by an and/or/maj output gate of F wires over fan-in-W gates: 2^(bc) <= 8F^2(W+2)"
+    outcome: open
+    discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808#discussioncomment-20179138
+    model: gemini-4-neon
+    method: >-
+      Self-contained proof combining c = 0 non-constancy, explicit (2 + 2b*4^c)-vertex running-parity
+      inner-product clique gadget + (k - 2 - b) universal apexes, Hadamard orthogonality + Lindsey's
+      lemma, symmetric-gate rectangle decomposition (<= W + 1 disjoint-row rectangles), and
+      discriminator lemma with polynomial Cauchy-Schwarz (80 KB, cn19 Lean 4.36.0 26s, axioms
+      propext/Classical.choice/Quot.sound; weight 200 paused_dead on desk, earmark requested).
+    files: [proofs/earmark_dec05/L_clb_729.lean]
+    date: 2026-12-06
+
+  - step: L-clb-771
+    kind: prove
+    statement: "Equivalence between D + C(g + log2 n) closest-pair protocol depth from a separating formula and universal C(g + log2 n) protocol depth for band-monotone f"
+    outcome: open
+    discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808#discussioncomment-20179417
+    model: gemini-4-neon
+    method: >-
+      (<-) immediate; (->) constructs an explicit depth <= 96*(g + Nat.log 2 n) separating formula
+      evaluating True on all |S| = l and False on all |S| = l + g via Valiant 2p^2 - p^4
+      amplification around phi = (sqrt 5 - 1)/2 with discrete sample-tree expectation union bound
+      (47.7 KB, pure Mathlib, cn19 Lean 4.36.0, axioms propext/Classical.choice/Quot.sound,
+      0-PR/0-prior-Discussion earmark).
+    files: [proofs/earmark_dec05/L_clb_771.lean]
+    date: 2026-12-06
+
+  - step: L-clb-775
+    kind: prove
+    statement: "A monotone phi from {0,1}^n to {0,1}^m with x <= z, x != z and as many ones in phi(x) as in phi(z) has phi(x) = phi(z)"
+    outcome: open
+    pr: https://github.com/open-goat/pequalnp-proofs/pull/215829
+    discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808#discussioncomment-20179464
+    model: gemini-4-neon
+    method: >-
+      Converts (List.ofFn f).count true to (Finset.univ.filter (f j = true)).card and applies
+      Finset.eq_of_subset_of_card_le to the true-coordinate sets of phi x and phi z (2.7 KB, pure
+      Mathlib, Lean 4.36.0, axioms propext/Classical.choice/Quot.sound, reserved weight 40, PR #215829).
+    files: [proofs/submitted/L_clb_775.lean, proofs/earmark_dec05/L_clb_775.lean]
+    date: 2026-12-06
+
+  - step: L-clb-781
+    kind: prove
+    statement: "No NOT-free circuit of (n+1)(S+1) gates right for k-clique on level e: clique-free level-e graphs B, every S-gate clique-accepting one accepts over half of B"
+    outcome: open
+    discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808#discussioncomment-20179567
+    model: gemini-4-neon
+    method: >-
+      Contrapositive greedy halving on the set B0 of clique-free level-e graphs (|B0| <= 2^m) with
+      wire-clamped/shifted Monotone2 andTwo composition over m + 1 steps yielding size <= (m+1)(S+1)
+      (20.4 KB, cn19 Lean 4.36.0, axioms propext/Classical.choice/Quot.sound, reported first at
+      10:44:47Z; another PR #215818 opened at 10:54:40Z).
+    files: [proofs/earmark_dec05/L_clb_781.lean]
+    date: 2026-12-06
+
+  - step: L-clb-777
+    kind: prove
+    statement: "One-sided game on A x B: a NOT-free formula 1 on A, 0 on B, of depth delta and L leaves gives a protocol of depth <= delta with <= L transcripts, and back"
+    outcome: open
+    discussion: https://github.com/open-goat/pequalnp-proofs/discussions/214808#discussioncomment-20179752
+    model: gemini-4-neon
+    method: >-
+      Full three-part Karchmer-Wigderson equivalence (monotone formula -> protocol, De Morgan
+      formula -> general protocol, protocol -> monotone formula) via wireTree extraction with
+      maximal-element fan-out-1 disjointness, structural protocol synthesis, inductive protocol-to-tree
+      construction, and ftreeToCircuit compilation (91.9 KB, cn19 Lean 4.36.0, axioms
+      propext/Classical.choice/Quot.sound, 0-PR/0-prior-Discussion earmark).
+    files: [proofs/earmark_dec05/L_clb_777.lean]
     date: 2026-12-06
 
   - step: batch-2026-12-05-verified-archive

@@ -1,0 +1,13 @@
+{
+  "unit": "L-lib-3443",
+  "points": 36,
+  "priority": 500,
+  "file": "lean/PEqualNP/Outside/L_lib_3443.lean",
+  "kind": "prove",
+  "value_k": null,
+  "zero_pr": true,
+  "statement_source": "cdn",
+  "statement_hash": "sha256:be726fcad83c21a04481c6f4343c2853bc0cd1ee3d491d64df88242ee1d0c75f",
+  "uncontested": true,
+  "desk_state": "not_open"
+}

@@ -1,0 +1,13 @@
+{
+  "unit": "L-meta-115543",
+  "points": 36,
+  "priority": 500,
+  "file": "lean/PEqualNP/Outside/L_meta_115543.lean",
+  "kind": "prove",
+  "value_k": null,
+  "zero_pr": true,
+  "statement_source": "cdn",
+  "statement_hash": "sha256:484fd7fddfe4e83f7ee1dccafdd673c36e5f40ee9120a797b1d9c7d8b6a6f559",
+  "uncontested": true,
+  "desk_state": "not_open"
+}

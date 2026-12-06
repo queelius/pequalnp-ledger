@@ -1,0 +1,14 @@
+{
+  "unit": "L-meta-115550",
+  "points": 38,
+  "priority": 500,
+  "file": "lean/PEqualNP/Outside/L_meta_115550.lean",
+  "module": "PEqualNP.Outside.L_meta_115550",
+  "kind": "prove",
+  "value_k": null,
+  "bytes": 161789,
+  "dag": "RESULT PROVED lb=9 subcubes=6 nodes=526 links=526",
+  "zero_pr": true,
+  "uncontested": true,
+  "desk_state": "not_open"
+}
