@@ -32,8 +32,8 @@ def solve_3col(E, n, max_nodes=2500, top_edges=15):
                 col2 = list(col)
                 col2[v] = c
                 sub, cnt = rec(col2, budget - 1)
-                if sub is None:
-                    return None, 0
+                if sub is None or sub[0] == "SAT":
+                    return sub, 0
                 return ("force", v, c, used[keys[0]], used[keys[1]], sub), cnt + 1
         cands = [v for v in range(n) if col[v] is None]
         if not cands:
