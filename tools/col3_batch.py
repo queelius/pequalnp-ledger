@@ -7,7 +7,7 @@ verified in pure kernel `decide` — zero sorry, standard axioms only.
 """
 import ast, json, os, re, subprocess, sys
 
-def solve_3col(E, n, max_nodes=2500):
+def solve_3col(E, n, max_nodes=2500, top_edges=15):
     adj = [[] for _ in range(n)]
     for u, v in E:
         adj[u].append(v)
@@ -55,7 +55,7 @@ def solve_3col(E, n, max_nodes=2500):
     # Try top 15 edges by degree sum (fast and finds tiny trees)
     edges_sorted = sorted(E, key=lambda e: len(adj[e[0]]) + len(adj[e[1]]), reverse=True)
     best = None
-    for u, v in edges_sorted[:15]:
+    for u, v in edges_sorted[:top_edges]:
         col = [None] * n
         col[u] = 0
         col[v] = 1
@@ -218,7 +218,7 @@ end {ns}
   exact {ns}.checkCert_sound hcol' {ns}.mainCert {ns}.initAssign hinit_agree {ns}.mainCert_ok
 """
 
-def process_one(repo_dir, sid, archive_dir):
+def process_one(repo_dir, sid, archive_dir, precomputed=None):
     env = os.environ.copy()
     env["PNP_MODEL"] = "gemini-4-neon"
     pr_out = subprocess.check_output(
@@ -254,7 +254,10 @@ def process_one(repo_dir, sid, archive_dir):
     E_str = m_E.group(1)
     E = ast.literal_eval(E_str)
     n = max(max(u, v) for u, v in E) + 1
-    best = solve_3col(E, n, max_nodes=2500)
+    if precomputed is not None:
+        best = (precomputed["cnt"], precomputed["u0"], precomputed["v0"], precomputed["tree"])
+    else:
+        best = solve_3col(E, n, max_nodes=2500)
     if best is None:
         print(f"[TOO_BIG] {sid}: n={n}, releasing!", flush=True)
         subprocess.run(["tools/pnp.sh", "release", sid, "other"], cwd=repo_dir, env=env)

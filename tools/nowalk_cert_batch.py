@@ -279,7 +279,7 @@ end {ns}
     hfpq_disj hfp_closed hfq_closed {ns}.mainCert {ns}.initA {ns}.initB hA0 hB0 {ns}.mainCert_ok
 """
 
-def process_one(repo_dir, sid, archive_dir):
+def process_one(repo_dir, sid, archive_dir, precomputed=None):
     env = os.environ.copy()
     env["PNP_MODEL"] = "gemini-4-neon"
     pr_out = subprocess.check_output(
@@ -307,8 +307,11 @@ def process_one(repo_dir, sid, archive_dir):
     mod2, N, p0, q0, thm_header, N_str = parse_nowalk_skeleton(skel)
     assert mod2 == mod
     n = len(N)
-    allm = (1 << n) - 1
-    cert, cnt = solve_cert(N, p0, q0, allm & ~(1 << q0), allm & ~(1 << p0), budget=800)
+    if precomputed is not None:
+        cert, cnt = precomputed["cert"], precomputed["cnt"]
+    else:
+        allm = (1 << n) - 1
+        cert, cnt = solve_cert(N, p0, q0, allm & ~(1 << q0), allm & ~(1 << p0), budget=800)
     if cert is None:
         subprocess.run(["tools/pnp.sh", "release", sid, "other"], cwd=repo_dir, env=env)
         os.remove(fpath)

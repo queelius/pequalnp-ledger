@@ -1,13 +1,19 @@
 #!/usr/bin/env python3
 """
-Zero-token autonomous pequalnp proof campaign daemon.
+Zero-token autonomous pequalnp proof campaign daemon with clab compute offloading.
 Continuously scans data.pequalnp.com for free (unreserved, 0-PR, unheld) L-lib-*
-graph problems, pre-solves certificates offline (3-coloring UNSAT, directed
-two-walker YES lassos, directed two-walker NO List-Bool branch-and-prune),
-leases one unit at a time, runs `tools/pnp.sh check`, submits via `submit.sh`,
-archives to ledger/proofs/submitted/, and periodically commits+pushes the ledger.
+graph/SAT problems via lightweight HTTP on frodo, dispatches batch parallel solving
+to clab CPU clusters (SIUE / SIUC, dynamically selected via `clab status --json`),
+then on frodo only leases one pre-solved unit at a time, writes the Lean proof from
+the clab certificate (zero local solving), runs `tools/pnp.sh check`, submits via
+`submit.sh`, archives to ledger/proofs/submitted/, and syncs the ledger.
 """
-import ast, concurrent.futures, datetime, json, os, re, subprocess, sys, time
+import concurrent.futures
+import datetime
+import json
+import subprocess
+import sys
+import time
 from pathlib import Path
 
 TOOLS_DIR = Path("/home/spinoza/github/research/pequalnp/ledger/tools")
@@ -17,21 +23,27 @@ ARCHIVE_DIR = LEDGER_DIR / "proofs" / "submitted"
 LOG_PATH = Path("/tmp/pnp-goal/auto_campaign.log")
 
 sys.path.insert(0, str(TOOLS_DIR))
+import clab_offload
+import clab_solve_worker
 import col3_batch
 import nae_neg_batch
 import nowalk_cert_batch
 import twowalk_batch
 
+
 def log(msg: str):
     ts = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     line = f"[{ts}] {msg}"
     print(line, flush=True)
+    LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
     with open(LOG_PATH, "a", encoding="utf-8") as f:
         f.write(line + "\n")
+
 
 def curl_json(url: str):
     out = subprocess.check_output(["curl", "-sS", "--max-time", "20", url], text=True)
     return json.loads(out)
+
 
 def fetch_open_lib_ids(max_scan=1600):
     head = curl_json("https://data.pequalnp.com/head.json")
@@ -39,13 +51,18 @@ def fetch_open_lib_ids(max_scan=1600):
     lib_prog = next(p for p in ov["programs"] if p["key"] == "lib")
     d = curl_json(f"https://data.pequalnp.com/{lib_prog['file']}")
     nums = [
-        int(n[0]) for n in d.get("nodes", [])
-        if isinstance(n, list) and n[1] in ("j", "conjecture", "open") and str(n[0]).isdigit()
+        int(n[0])
+        for n in d.get("nodes", [])
+        if isinstance(n, list)
+        and n[1] in ("j", "conjecture", "open")
+        and str(n[0]).isdigit()
     ]
     nums.sort(reverse=True)
     return [f"L-lib-{k}" for k in nums[:max_scan]]
 
-def probe_row(sid: str, enabled: dict):
+
+def classify_row(sid: str, enabled: dict):
+    """Lightweight HTTP metadata check only (zero CPU solving on frodo)."""
     try:
         d = curl_json(f"https://pequalnp.com/desk/row?gap={sid}")
         gaps = d.get("gaps", [])
@@ -58,48 +75,18 @@ def probe_row(sid: str, enabled: dict):
         stmt = g.get("statement", "")
         w = int(g.get("weight") or 0)
 
-        if enabled["nae_neg"] and "not-all-equal" in title and stmt.strip().startswith("¬ ("):
-            sol = nae_neg_batch.can_solve_nae_neg(sid, stmt)
-            if sol is not None:
-                return (-1, -w, sol[0], sid, "nae_neg")
-
+        if enabled["nae_neg"] and "not-all-equal" in title and stmt.strip().startswith("¬ (") and "Cp.length ≤" in stmt:
+            return {"sid": sid, "eng": "nae_neg", "w": w, "stmt": stmt}
         if enabled["col3"] and "proper 3-colouring" in title and "¬ ∃ col" in stmt:
-            m_E = re.search(r"E = (\[.*?\]) →", stmt, re.S)
-            if not m_E:
-                return None
-            E = ast.literal_eval(m_E.group(1))
-            n = max(max(u, v) for u, v in E) + 1
-            best = col3_batch.solve_3col(E, n, max_nodes=1200)
-            if best is not None:
-                return (0, -w, best[0], sid, "col3")
-
+            return {"sid": sid, "eng": "col3", "w": w, "stmt": stmt}
         if enabled["nowalk"] and "no two endless" in title and "let N : List (List ℕ)" in stmt:
-            m_N = re.search(r"let N : List \(List ℕ\) := (\[\[.*?\]\])", stmt, re.S)
-            m_pq = re.search(r"p 0 = (\d+)\s*∧\s*q 0 = (\d+)", stmt)
-            if not (m_N and m_pq):
-                return None
-            N = ast.literal_eval(m_N.group(1))
-            n = len(N)
-            p0, q0 = int(m_pq.group(1)), int(m_pq.group(2))
-            if n <= 20 and p0 < n and q0 < n:
-                allm = (1 << n) - 1
-                cert, cnt = nowalk_cert_batch.solve_cert(N, p0, q0, allm & ~(1 << q0), allm & ~(1 << p0), budget=600)
-                if cert is not None:
-                    return (1, -w, cnt, sid, "nowalk")
-
+            return {"sid": sid, "eng": "nowalk", "w": w, "stmt": stmt}
         if enabled["twowalk"] and "some two endless" in title and "let N : List (List ℕ)" in stmt:
-            m_N = re.search(r"let N : List \(List ℕ\) := (\[\[.*?\]\])", stmt, re.S)
-            m_pq = re.search(r"p 0 = (\d+)\s*∧\s*q 0 = (\d+)", stmt)
-            if not (m_N and m_pq):
-                return None
-            N = ast.literal_eval(m_N.group(1))
-            p0, q0 = int(m_pq.group(1)), int(m_pq.group(2))
-            sol = twowalk_batch.find_disjoint_lassos(N, p0, q0)
-            if sol is not None:
-                return (2, -w, len(N), sid, "twowalk")
+            return {"sid": sid, "eng": "twowalk", "w": w, "stmt": stmt}
     except Exception:
         return None
     return None
+
 
 def git_sync_ledger(count: int):
     try:
@@ -108,29 +95,40 @@ def git_sync_ledger(count: int):
         if diff.returncode != 0:
             subprocess.run(
                 ["git", "-C", str(LEDGER_DIR), "commit", "-m", f"Auto-archive {count} newly submitted verified proofs"],
-                check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+                check=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
             )
-            subprocess.run(["git", "-C", str(LEDGER_DIR), "push", "origin", "master"],
-                           check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.run(
+                ["git", "-C", str(LEDGER_DIR), "push", "origin", "master"],
+                check=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
             log(f"LEDGER_SYNC pushed ({count} new proofs)")
     except Exception as e:
         log(f"LEDGER_SYNC_ERR {e}")
+
 
 def main():
     enabled = {"nae_neg": True, "col3": True, "nowalk": True, "twowalk": True}
     fails = {"nae_neg": 0, "col3": 0, "nowalk": 0, "twowalk": 0}
     total_submitted = 0
     since_sync = 0
-    tried_recent = {}  # sid -> last_try_ts
+    tried_recent = {}    # sid -> last submit-attempt ts (30m cooldown)
+    unsolved_clab = {}   # sid -> last clab-unsolved ts (6h cooldown)
 
-    log("AUTO_CAMPAIGN started (engines: nae_neg, col3, nowalk, twowalk)")
+    log("AUTO_CAMPAIGN started (clab-offloaded; engines: nae_neg, col3, nowalk, twowalk)")
     while True:
         try:
-            subprocess.run(["git", "-C", str(REPO_DIR), "fetch", "upstream", "--quiet"],
-                           check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.run(
+                ["git", "-C", str(REPO_DIR), "fetch", "upstream", "--quiet"],
+                check=False,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
             sids = fetch_open_lib_ids(max_scan=1600)
             now = time.time()
-            # Filter out anything already archived or attempted in last 30 min
             fresh = []
             for sid in sids:
                 mod = sid.replace("-", "_")
@@ -138,20 +136,48 @@ def main():
                     continue
                 if now - tried_recent.get(sid, 0) < 1800:
                     continue
+                if now - unsolved_clab.get(sid, 0) < 21600:
+                    continue
                 fresh.append(sid)
 
-            cands = []
+            raw_cands = []
             with concurrent.futures.ThreadPoolExecutor(max_workers=16) as ex:
-                futs = [ex.submit(probe_row, sid, enabled) for sid in fresh[:1200]]
+                futs = [ex.submit(classify_row, sid, enabled) for sid in fresh[:1200]]
                 for fut in concurrent.futures.as_completed(futs):
                     r = fut.result()
                     if r is not None:
-                        cands.append(r)
+                        raw_cands.append(r)
 
-            cands.sort()
-            log(f"SCAN open={len(sids)} fresh={len(fresh)} solvable={len(cands)} enabled={enabled}")
+            solved_items = []
+            if raw_cands:
+                # Offload heavy multi-core solving to clab CPU cluster
+                payload, err = clab_offload.solve_batch_on_clab(raw_cands, est="15m")
+                if payload is not None:
+                    solved_items = payload.get("solved", [])
+                    solved_sids = {item["sid"] for item in solved_items}
+                    ts_done = time.time()
+                    for rc in raw_cands:
+                        if rc["sid"] not in solved_sids:
+                            unsolved_clab[rc["sid"]] = ts_done
+                    log(
+                        f"CLAB_SOLVE host={payload.get('host')} in={len(raw_cands)} "
+                        f"solved={len(solved_items)} dt={payload.get('elapsed')}s"
+                    )
+                else:
+                    log(f"CLAB_UNAVAILABLE ({err}); fallback local cap=12")
+                    # Conservative local fallback so frodo stays light
+                    for rc in raw_cands[:12]:
+                        r = clab_solve_worker.solve_one_candidate(rc)
+                        if r is not None:
+                            solved_items.append(r)
+                    solved_items.sort(key=lambda r: (r["priority"], -r["w"], r["sz"], r["sid"]))
 
-            if not cands:
+            log(
+                f"SCAN open={len(sids)} fresh={len(fresh)} matched={len(raw_cands)} "
+                f"solvable={len(solved_items)} enabled={enabled}"
+            )
+
+            if not solved_items:
                 if since_sync > 0:
                     git_sync_ledger(since_sync)
                     since_sync = 0
@@ -159,25 +185,30 @@ def main():
                 continue
 
             consec_no_lease = 0
-            for _, neg_w, sz, sid, eng in cands[:40]:
+            for item in solved_items[:40]:
+                sid = item["sid"]
+                eng = item["eng"]
+                w = item["w"]
+                sz = item["sz"]
+                cert = item["cert"]
                 if not enabled[eng]:
                     continue
                 tried_recent[sid] = time.time()
                 if eng == "nae_neg":
-                    res = nae_neg_batch.process_one(str(REPO_DIR), sid, str(ARCHIVE_DIR))
+                    res = nae_neg_batch.process_one(str(REPO_DIR), sid, str(ARCHIVE_DIR), precomputed=cert)
                 elif eng == "col3":
-                    res = col3_batch.process_one(str(REPO_DIR), sid, str(ARCHIVE_DIR))
+                    res = col3_batch.process_one(str(REPO_DIR), sid, str(ARCHIVE_DIR), precomputed=cert)
                 elif eng == "nowalk":
-                    res = nowalk_cert_batch.process_one(str(REPO_DIR), sid, str(ARCHIVE_DIR))
+                    res = nowalk_cert_batch.process_one(str(REPO_DIR), sid, str(ARCHIVE_DIR), precomputed=cert)
                 else:
-                    res = twowalk_batch.process_one(str(REPO_DIR), sid, str(ARCHIVE_DIR))
+                    res = twowalk_batch.process_one(str(REPO_DIR), sid, str(ARCHIVE_DIR), precomputed=cert)
 
                 if isinstance(res, str) and res.startswith("https://"):
                     total_submitted += 1
                     since_sync += 1
                     consec_no_lease = 0
                     fails[eng] = 0
-                    log(f"SUBMIT #{total_submitted} [{eng}] {sid} w={-neg_w} sz={sz} -> {res}")
+                    log(f"SUBMIT #{total_submitted} [{eng}] {sid} w={w} sz={sz} -> {res}")
                     if since_sync >= 15:
                         git_sync_ledger(since_sync)
                         since_sync = 0
@@ -193,7 +224,6 @@ def main():
                     if fails[eng] >= 2:
                         enabled[eng] = False
                         log(f"DISABLED engine {eng} after 2 failures")
-                # brief polite pause
                 time.sleep(1)
 
             if since_sync > 0:
@@ -203,6 +233,7 @@ def main():
         except Exception as e:
             log(f"LOOP_ERR {type(e).__name__}: {e}")
             time.sleep(60)
+
 
 if __name__ == "__main__":
     main()

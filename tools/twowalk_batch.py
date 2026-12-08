@@ -82,7 +82,7 @@ def find_lasso(adj, start, allowed):
         return None
     return best[1], best[2]
 
-def find_disjoint_lassos(N, p0, q0):
+def find_disjoint_lassos(N, p0, q0, max_lassos=2000):
     """Find disjoint vertex sets (or direct lassos) for p starting at p0 and q starting at q0."""
     n = len(N)
     if p0 == q0:
@@ -91,7 +91,7 @@ def find_disjoint_lassos(N, p0, q0):
     # Since n <= 16, enumerating simple lassos for p avoiding q0 is super fast!
     p_lassos = []
     def dfs_p(path, in_path):
-        if len(p_lassos) >= 2000:
+        if len(p_lassos) >= max_lassos:
             return
         u = path[-1]
         for v in N[u]:
@@ -186,7 +186,7 @@ private lemma walk_step {{L C : List ℕ}} (hC : 0 < C.length)
     rw [if_neg h1, if_neg h2]
     have hmod : (i + 1 - L.length) % C.length = ((i - L.length) % C.length + 1) % C.length := by
       have : i + 1 - L.length = (i - L.length) + 1 := by omega
-      rw [this, Nat.add_mod, Nat.add_mod ((i - L.length) % C.length), Nat.mod_mod]
+      simp [this, Nat.add_mod]
     rw [hmod]
     exact hCy ⟨(i - L.length) % C.length, Nat.mod_lt _ hC⟩
 
@@ -214,7 +214,7 @@ end {ns}
     exact hdisj _ ({ns}.walk_mem (by decide) i) _ ({ns}.walk_mem (by decide) j)
 """
 
-def process_one(repo_dir, sid, archive_dir):
+def process_one(repo_dir, sid, archive_dir, precomputed=None):
     env = os.environ.copy()
     env["PNP_MODEL"] = "gemini-4-neon"
     # Check 0 PRs first
@@ -244,7 +244,10 @@ def process_one(repo_dir, sid, archive_dir):
         skel = f.read()
     mod2, N, p0, q0, thm_header, N_str = parse_skeleton(skel)
     assert mod2 == mod
-    sol = find_disjoint_lassos(N, p0, q0)
+    if precomputed is not None:
+        sol = ((precomputed["lp"], precomputed["cp"]), (precomputed["lq"], precomputed["cq"]))
+    else:
+        sol = find_disjoint_lassos(N, p0, q0)
     if sol is None:
         print(f"[UNSOLVED] {sid}: releasing!", flush=True)
         subprocess.run(["tools/pnp.sh", "release", sid, "other"], cwd=repo_dir, env=env)

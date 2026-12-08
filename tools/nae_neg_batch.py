@@ -43,7 +43,7 @@ def render_from_skeleton(skel: str, sid: str, data: dict) -> str:
     thm_header = skel[idx_thm:idx_by]
     return f"{body}\n\n{thm_header}:= PEqualNP.Outside.{mod}.main_refute\n"
 
-def process_one(repo_dir: str, sid: str, archive_dir: str):
+def process_one(repo_dir: str, sid: str, archive_dir: str, precomputed=None):
     env = os.environ.copy()
     env["PNP_MODEL"] = "gemini-4-neon"
     pr_out = subprocess.check_output(
@@ -68,15 +68,18 @@ def process_one(repo_dir: str, sid: str, archive_dir: str):
     fpath = os.path.join(repo_dir, "lean", "PEqualNP", "Outside", f"{mod}.lean")
     with open(fpath) as f:
         skel = f.read()
-    try:
-        idx_col = skel.index(": (") + 3
-        idx_by = skel.index(":= by", idx_col)
-        inner = skel[idx_col:idx_by].strip()
-        if inner.endswith(")"):
-            inner = inner[:-1].strip()
-        chk_sol = can_solve_nae_neg(sid, inner)
-    except Exception:
-        chk_sol = None
+    if precomputed is not None:
+        chk_sol = (precomputed["tot_w"], precomputed["data"])
+    else:
+        try:
+            idx_col = skel.index(": (") + 3
+            idx_by = skel.index(":= by", idx_col)
+            inner = skel[idx_col:idx_by].strip()
+            if inner.endswith(")"):
+                inner = inner[:-1].strip()
+            chk_sol = can_solve_nae_neg(sid, inner)
+        except Exception:
+            chk_sol = None
     if chk_sol is None:
         subprocess.run(["tools/pnp.sh", "release", sid, "other"], cwd=repo_dir, env=env)
         os.remove(fpath)
