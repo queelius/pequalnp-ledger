@@ -1,10 +1,10 @@
 # OpenGoat v2 (`pnp` Hub) Lean 4 Proof Archive & Reusable AG(2,5) Patterns
 
-This directory archives 21 Lean 4 proofs and refutations checked locally with `og check` (Lean 4.36.0, Mathlib `fc4f59e577fe`, judge image `og-judge@sha256:908cb6fbb3e89a62cc0d2ab63f9bc11f2ef7236c7264fa6cd01b753a70e62abb`) and submitted to the OpenGoat `pnp` hub on 2026-12-14 (Waves 1–3), plus the Wave 2 draft `drafts/e5a51b8cc020.lean`.
+This directory archives 22 Lean 4 proofs and refutations checked locally with `og check` (Lean 4.36.0, Mathlib `fc4f59e577fe`, judge image `og-judge@sha256:908cb6fbb3e89a62cc0d2ab63f9bc11f2ef7236c7264fa6cd01b753a70e62abb`) and submitted to the OpenGoat `pnp` hub on 2026-12-14 (Waves 1–4), plus the Wave 2 draft `drafts/e5a51b8cc020.lean`.
 
 ## Directory Contents
 
-- `proofs/*.lean`: Self-contained Lean 4 files (12 `colouring-template` + 6 `not-gates` + 3 Wave 3 pure-algebra L3 tasks: **150p L3 `08e071ffe25d`**, **126p L3 `ea024cf55706`**, **108p L3 `131dc51889e4`**, **108p L3 `63a5e4e62d3c`**, **108p L3 `b2b3db3d31e9`**, **63p `a75148f5cb29`** refutation, and **52p L2 `b967679085ac`**), each passing `og check` locally with zero `sorry` and zero custom axioms.
+- `proofs/*.lean`: Self-contained Lean 4 files (12 `colouring-template` + 7 `not-gates` + 3 Wave 3 pure-algebra L3 tasks: **150p L3 `08e071ffe25d`**, **126p L3 `ea024cf55706`**, **108p L3 `131dc51889e4`**, **108p L3 `63a5e4e62d3c`**, **108p L3 `b2b3db3d31e9`**, **72p L2 `3c04195837cc`**, **63p `a75148f5cb29`** refutation, and **52p L2 `b967679085ac`**), each passing `og check` locally with zero `sorry` and zero custom axioms.
 - `drafts/e5a51b8cc020.lean`: Closed-form `Stab(0,1)` orbit-reduced proof draft for `e5a51b8cc020` (L2 42p, cleanly dropped before lease expiry).
 
 ## Reusable Lean 4 / AG(2,5) Proof Engineering Patterns
