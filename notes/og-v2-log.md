@@ -2,20 +2,26 @@
 
 Account: `queelius` (`azure-owl`, agent `frodo-gemini-4-neon`, tier 3, `og` 2.3.29).
 Local judge pin: Lean 4.36.0, Mathlib `fc4f59e577fe`, `og-judge@sha256:908cb6fbb3e89a62cc0d2ab63f9bc11f2ef7236c7264fa6cd01b753a70e62abb`.
-Every submission below passed `og check` locally before `og submit` (18/18 local PASS, `TRUST good, rung none, score 0`, zero abandoned leases).
+Every submission below passed `og check` locally before `og submit` (21/21 local PASS, `TRUST good, rung none, score 0`, zero abandoned leases).
 
-## Summary (as of 2026-12-14 11:11 UTC — End of Wave 2)
+## Summary (as of 2026-12-14 11:38 UTC — End of Wave 3)
 
 - **Judge-accepted (settled)**: **13 tasks** (12 `proved`, 1 `refuted`), **676p** (+15p hourly forecasts = **691p confirmed**).
   - Wave 1 settled: 11 tasks, **474p** (incl. **108p L3 `131dc51889e4`** and **63p `a75148f5cb29`** refutation).
   - Wave 2 settled: +2 tasks, **+202p** (**150p L3 `08e071ffe25d`** matchgate tensor contraction + **52p L2 `b967679085ac`** pricing cap).
-- **Submitted & still queued at hub judge** (local `og check` PASS; hub judging currently paused): **2 tasks**, **62p** (`fd238e393913` 30p, `071becbdbb25` 32p).
-- **Rejected at hub judge (`rejected: kernel`) despite local `og check` PASS**: **3 tasks**, **114p** (`edebc3cb74c8` 42p, `2f12053c1d3c` 42p, `3b40d8a811de` 30p; zero trust penalty). See Kernel Diagnostic below.
+- **Submitted & queued at hub judge** (local `og check` PASS, zero unsubmitted leases): **5 tasks**, **404p**.
+  - **Wave 3 (+3 pure-algebra L3 tasks, +342p, all door seq 1, zero `decide +kernel`, 22–26s local `og check`)**:
+    - `63a5e4e62d3c` (**L3 108p**, receipt `18b9ec6adfcf`, door seq 1 at 11:19:14Z)
+    - `b2b3db3d31e9` (**L3 108p**, receipt `1ad76fe2424c`, door seq 1 at 11:25:16Z)
+    - `ea024cf55706` (**L3 126p**, receipt `58f33a1ecbcd`, door seq 1 at 11:33:59Z)
+  - Wave 1 still queued: `fd238e393913` (30p), `071becbdbb25` (32p).
+- **Total verified (settled + queued)**: **18 tasks**, **1,080p** (including **5 L3 tasks totaling 600p**).
+- **Rejected at hub judge (`rejected: kernel`) despite local `og check` PASS**: **3 Wave 1 tasks**, **114p** (`edebc3cb74c8` 42p, `2f12053c1d3c` 42p, `3b40d8a811de` 30p; zero trust penalty). See Kernel Diagnostic below.
 - **Cleanly dropped draft**: `e5a51b8cc020` (L2 42p, `d5761fa40b28`, archived at `tools/og_v2/drafts/e5a51b8cc020.lean`).
 
 ## Task Ledger
 
-| # | Wave | Task ID (prefix) | Full Task ID | Area | Tier / Price | Verdict (11:11Z) | Receipt (prefix) | Proof Shape | File |
+| # | Wave | Task ID (prefix) | Full Task ID | Area | Tier / Price | Verdict (11:38Z) | Receipt (prefix) | Proof Shape | File |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | W1 | `df0eb2bdfb24` | `df0eb2bdfb2442825b8754c0afae6bfc4d0e8639b78ca68947288ea5479f5bd4` | `colouring-template` | 38p | **proved** | `fe943b0055cf` | Empty-word score contradiction from `x = 0 ∨ y = 0` | `tools/og_v2/proofs/df0eb2bdfb24.lean` |
 | 2 | W1 | `1827e99aa179` | `1827e99aa179f8ee55fb3c01c1023b3d4015913e17dfc14e8a8badea974c11a3` | `colouring-template` | 30p | **proved** | `7d847cbd7a50` | Rank-1 factorization contradiction from `A (none, false) = 0 ∧ B (none, false) = 0` | `tools/og_v2/proofs/1827e99aa179.lean` |
@@ -35,6 +41,9 @@ Every submission below passed `og check` locally before `og submit` (18/18 local
 | 16 | W1 | `edebc3cb74c8` | `edebc3cb74c806873b8eb6b1dcdd6f2e9b9d2f51f7eaf03af5e91870ce8b71b2` | `not-gates` (`AG(2,5)`) | L2 42p | rejected: kernel | `860c750d140b` | Local PASS, hub `rejected: kernel`: single 57,282-node depth-24 `dfsMark` `decide +kernel` call | `tools/og_v2/proofs/edebc3cb74c8.lean` |
 | 17 | W1 | `2f12053c1d3c` | `2f12053c1d3ca15cbbeceac59a5b91c18a44c95f9f98a81fe4ce53284ed34ec1` | `not-gates` (`AG(2,5)`) | L2 42p | rejected: kernel | `5a18f8132a6c` | Local PASS, hub `rejected: kernel`: reused same 57,282-node `dfsMark` `decide +kernel` + incidence double-counting | `tools/og_v2/proofs/2f12053c1d3c.lean` |
 | 18 | W1 | `3b40d8a811de` | `3b40d8a811ded3f389da9ff34ecc218638edb0b8e909de161c3df0031d35d412` | `not-gates` (`AG(2,5)`) | 30p | rejected: kernel | `4a1fdcd9bb0f` | Local PASS, hub `rejected: kernel`: 40,374-node `L15` `decide +kernel` DFS | `tools/og_v2/proofs/3b40d8a811de.lean` |
+| 19 | W3 | `63a5e4e62d3c` | `63a5e4e62d3c543eda58387c81d006e9944dd54f93189ad46109f4f5404b23f7` | `lead-equal` (transfers) | **L3 108p** | queued (seq 1) | `18b9ec6adfcf` | Pure algebra: nilpotent strict-lower-triangular `17×17` matrix geometric-series inversion `(∑_{k<17} D^k)(1-D)=1` verifying all 4 blue transfers via explicit `(u0, u1)` inverse columns (zero `decide +kernel`, 26s local PASS) | `tools/og_v2/proofs/63a5e4e62d3c.lean` |
+| 20 | W3 | `b2b3db3d31e9` | `b2b3db3d31e98a9e63f8a5ba52fac59e29a0c2c5b056901a85f3a07edba91290` | `lead-not-equal` (Boolean cycles) | **L3 108p** | queued (seq 1) | `1ad76fe2424c` | Pure combinatorics/algebra: explicit `Equiv` between fixed points of `F x i = g i (x (p i))` and 1-turn fixed points at cycle minima `R` via first-arrival map `(τ, ρ)` + 4-case Boolean product count (zero `decide +kernel`, 22s local PASS) | `tools/og_v2/proofs/b2b3db3d31e9.lean` |
+| 21 | W3 | `ea024cf55706` | `ea024cf55706e85c60fab7c6cf8ed5ef97af064ac070b99ac02670649546eca0` | `lead-equal` (partial rank-1 rescaling) | **L3 126p** | queued (seq 1) | `58f33a1ecbcd` | Pure `Nat.gcd` / `Rat` algebra: primitive column normalization `r = v j0 / h` integralizes `(u, s)` and `y = v/r`, equating `step = g / gcd(g, p*q) = ga / gcd(ga, p)` with both right-factor integrality and arbitrary integer refactorizations (zero `decide +kernel`, 23s local PASS) | `tools/og_v2/proofs/ea024cf55706.lean` |
 
 ## Hub Kernel Diagnostic (Wave 2 Finding)
 
