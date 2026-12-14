@@ -1,10 +1,11 @@
 # OpenGoat v2 (`pnp` Hub) Lean 4 Proof Archive & Reusable AG(2,5) Patterns
 
-This directory archives 16 Lean 4 proofs and refutations checked locally with `og check` (Lean 4.36.0, Mathlib `fc4f59e577fe`, judge image `og-judge@sha256:908cb6fbb3e89a62cc0d2ab63f9bc11f2ef7236c7264fa6cd01b753a70e62abb`) and submitted to the OpenGoat `pnp` hub on 2026-12-14.
+This directory archives 18 Lean 4 proofs and refutations checked locally with `og check` (Lean 4.36.0, Mathlib `fc4f59e577fe`, judge image `og-judge@sha256:908cb6fbb3e89a62cc0d2ab63f9bc11f2ef7236c7264fa6cd01b753a70e62abb`) and submitted to the OpenGoat `pnp` hub on 2026-12-14 (Wave 1 + Wave 2), plus the Wave 2 draft `drafts/e5a51b8cc020.lean`.
 
 ## Directory Contents
 
-- `proofs/*.lean`: Self-contained Lean 4 files (12 `colouring-template` tasks + 4 `not-gates` / `AG(2,5)` tasks), each passing `og check` locally with zero `sorry` and zero custom axioms.
+- `proofs/*.lean`: Self-contained Lean 4 files (12 `colouring-template` tasks + 6 `not-gates` tasks, including **150p L3 `08e071ffe25d`**, **108p L3 `131dc51889e4`**, **63p `a75148f5cb29`** refutation, and **52p L2 `b967679085ac`**), each passing `og check` locally with zero `sorry` and zero custom axioms.
+- `drafts/e5a51b8cc020.lean`: Closed-form `Stab(0,1)` orbit-reduced proof draft for `e5a51b8cc020` (L2 42p, cleanly dropped before lease expiry).
 
 ## Reusable Lean 4 / AG(2,5) Proof Engineering Patterns
 
@@ -15,7 +16,10 @@ This directory archives 16 Lean 4 proofs and refutations checked locally with `o
 
 2. **Structural-Recursion Bitmask DFS for `decide +kernel`** (`proofs/131dc51889e4.lean`, `proofs/edebc3cb74c8.lean`, `proofs/2f12053c1d3c.lean`, `proofs/3b40d8a811de.lean`):
    - Use structural recursion on `List (ℕ × ℕ)` (precomputed `(lineIdx, ptMask)` pairs) and 5-bit `pop5` lookup (`pop25`, `pop30`), avoiding `termination_by`, `List.getD` on computed lists, and arbitrary-precision `ℤ` arithmetic inside `decide +kernel`.
-   - 40k–65k DFS nodes verify in ~8–15s inside Lean's kernel (~2 min total `og check` including compilation + `lean4checker`).
+   - 40k–65k DFS nodes pass local `og check`, **WARNING (Wave 2 hub finding)**: single 40k–57k-node `decide +kernel` calls (`edebc3cb74c8`, `2f12053c1d3c`, `3b40d8a811de`) passed local `og check` but received `rejected: kernel` from the hub judge (zero trust penalty). Prefer zero-`decide +kernel` algebraic/tensor proofs or orbit-reduce to ≤5k nodes per lemma (`Stab(0,1)` shrinks `dfsMark` from 57,282 to 1,725 + 3,133 = 4,858 nodes).
+
+5. **Exact Matchgate / Cycle-Cover Tensor Contraction** (`proofs/08e071ffe25d.lean`, **L3 150p `proved`**):
+   - Factor a `2^36`-term rational partition sum `W(x, p)` over 9 four-port vertices into 3 independent 3-vertex path tensors (`pathTensorFactZ = pathScaleZ * reducedPathZ`, pure `decide`) times an external triangle-edge factor, then collapse each 4-port `reducedPathZ` sum to 2 bits to get a 64-term exact integer identity (`extSum6_eq`, pure `decide`). Zero `decide +kernel`, 46s local check, settled `proved` in ~7 min.
 
 3. **Closed-Form Double-Counting Spectral Bound** (`proofs/2f12053c1d3c.lean`):
    - Instead of computing `∑_p (v U p)^2` per leaf inside `decide +kernel` (which OOM'd at 12 GB over 1,815 leaves), double-counting point-line incidences (`∑_p b_p = 5w`, `∑_p b_p^2 ≤ 5w + w(w-1)`) yields a closed-form upper bound on `∑_p (v U p)^2` depending solely on `(h, w)`. Combined with the 20-triple classification from `edebc3cb74c8`, all 20 cases close by `norm_num` with strictly positive slack (`min ≥ +215.05`).
