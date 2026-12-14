@@ -1,38 +1,47 @@
-# pequalnp.com Contributions Archive (v5.0.0)
+# pequalnp.com & OpenGoat `pnp` Contributions Archive (v6.0.0)
 
-**Author:** Alexander Richard Towell (`queelius`, ORCID [`0000-0001-6443-9897`](https://orcid.org/0000-0001-6443-9897), Southern Illinois University Edwardsville)  
+**Author:** Alexander Richard Towell (`queelius`, ORCID [`0000-0001-6443-9897`](https://orcid.org/0000-0001-6443-9897), Southern Illinois University Edwardsville, `lex@metafunctor.com`)  
 **Concept DOI (all versions):** [`10.5281/zenodo.24694734`](https://doi.org/10.5281/zenodo.24694734)  
-**Source ledger:** [`queelius/pequalnp-ledger`](https://github.com/queelius/pequalnp-ledger)  
-**Upstream repository:** [`open-goat/pequalnp-proofs`](https://github.com/open-goat/pequalnp-proofs) (pinned at `upstream/main` commit `fe06c84df7aaed02d18a7b010fbfd1a404404f5a`)  
-**License:** Apache-2.0 (see `NOTICE` for adapted template attributions)
+**Version:** `6.0.0` (2026-12-14; supersedes v5.0.0 `10.5281/zenodo.24894742`)  
+**Source ledger:** [`queelius/pequalnp-ledger`](https://github.com/queelius/pequalnp-ledger) (pinned at commit `8ccf3d5ab49753277aa4623026487b2009351697`)  
+**License:** Apache-2.0 (see `LICENSE` and `NOTICE` for adapted template attributions)
 
 ## Scope & Strict Separation of Verification Status
 
-This v5.0.0 snapshot archives **127 Lean 4.36.0 kernel-verified proofs** (zero `sorry`, zero `native_decide`, standard axioms `[propext, Classical.choice, Quot.sound]`) plus **12 open-source proof-certificate generators**, strictly separated by upstream status as of `2026-12-06T15:25:23.570418+00:00`:
+Version 6.0.0 preserves **100% of all 127 v1-v5 Lean 4.36.0 proofs and 12 certificate generators** intact under `proofs/` and `tools/`, and adds **22 new OpenGoat `pnp` v2 Lean 4.36.0 proofs** (plus 1 archived draft and campaign documentation) under `og_v2/`, for a total of **149 Lean 4.36.0 kernel-verified proofs** (zero `sorry`, zero `native_decide`, standard axioms `[propext, Classical.choice, Quot.sound]`):
 
-1. **Upstream-accepted & merged byte-identical on `open-goat/pequalnp-proofs` `main` (49 proofs):**
-   `L-clb-282` (#215440), `L-clb-284` (#215441), `L-clb-302` (#215205), `L-clb-304` (#215206), `L-clb-508` (#214871), `L-clb-516` (#214873), `L-clb-519` (#215087), `L-clb-729` (#215838), `L-clb-775` (#215829), `L-clb-802` (#215945), `L-clb-814` (#215942), `L-lib-25511` (#215022), `L-lib-25512` (#215024), `L-lib-26406` (#216234), `L-lib-26408` (#216244), `L-lib-26700` (#216371), `L-lib-27119` (#216483), `L-lib-27335` (#217094), `L-lib-27337` (#217077), `L-lib-27338` (#217058), `L-lib-27339` (#217040), `L-lib-27340` (#217027), `L-lib-27341` (#217005), `L-lib-27342` (#216986), `L-lib-27343` (#216972), `L-lib-27344` (#216960), `L-lib-27346` (#216946), `L-lib-27347` (#216909), `L-lib-27348` (#216877), `L-lib-27349` (#216848), `L-lib-27350` (#216825), `L-lib-27351` (#216807), `L-lib-27352` (#216787), `L-lib-27353` (#216760), `L-lib-27354` (#216720), `L-lib-27355` (#216685), `L-lib-27375` (#217126), `L-lib-27398` (#217163), `L-lib-27400` (#217141), `L-lib-27437` (#217192), `L-lib-27449` (#217114), `L-lib-27450` (#217150), `L-lib-27501` (#217201), `L-lib-27522` (#217178), `L-lib-27647` (#217239), `L-lib-27658` (#217225), `L-meta-100309` (#123641), `L-meta-171465` (#215956), `L-meta-73824` (#108141)
-2. **Submitted leased PRs awaiting upstream CI / lander commit (5 proofs):**
-   `L-clb-771` (#215869), `L-clb-776` (#215893), `L-clb-779` (#215877), `L-clb-795` (#215931), `L-lib-25914` (#215862)
-3. **Earmarked verified proofs awaiting lease availability (28 proofs, not yet upstream-accepted):**
-   `L-clb-291`, `L-clb-474`, `L-clb-475`, `L-clb-514`, `L-clb-534`, `L-clb-546`, `L-clb-566`, `L-clb-721`, `L-clb-733`, `L-clb-777`, `L-clb-781`, `L-clb-801`, `L-clb-812`, `L-lib-25478`, `L-lib-25487`, `L-lib-25488`, `L-lib-25492`, `L-lib-25494`, `L-lib-25499`, `L-lib-25500`, `L-lib-25501`, `L-lib-25502`, `L-lib-25505`, `L-lib-25516`, `L-lib-25518`, `L-lib-25519`, `L-lib-25649`, `L-lib-3443`
-4. **Independently proved & kernel-verified proofs (45 proofs, including `L-meta-171466`, `L-meta-171467`, `L-clb-796`, and carried-forward finite-table verifications; no duplicate PRs opened and no discovery priority claimed).**
+### Part A — OpenGoat `pnp` v2 Campaign (`og_v2/`, added in v6.0.0, 2026-12-14)
 
-## Highlights in v5.0.0 (superseding v4.0.0)
+Checked locally with `og check` (Lean 4.36.0, Mathlib `fc4f59e577fe`, `og-judge@sha256:908cb6fbb3e89a62cc0d2ab63f9bc11f2ef7236c7264fa6cd01b753a70e62abb`) and strictly separated by hub judge verdict as recorded at ledger commit `8ccf3d5`:
 
-- **New upstream-accepted general circuit lower bounds:**
-  - `L-clb-729`, `L-clb-771`, `L-clb-775`, `L-clb-776`, `L-clb-779` (symmetric/monotone circuit lower bounds & Razborov approximation family)
-  - `L-clb-795` (symmetric circuit edge-parity lower bound `2^((N-2)/8+1) <= C.size`)
-  - `L-clb-802` (ordered-pair `g = 34` symmetric 3-colourability projection via `S_q -> S_N` lift + Support Theorem + band invariance)
-  - `L-clb-814` & `L-meta-171465` (`g = 17` monotone non-3-colourability lower bounds via Erdős-Rado sunflower + Razborov approximation)
-- **New upstream-accepted graph 3-colourability & directed two-walker proofs + reusable generators:**
-  - `L-lib-26406` (28-vertex, 54-edge 3-colouring UNSAT, 157 pts), `L-lib-27119` (15-vertex, 27-edge 3-colouring UNSAT, 100 pts), plus 29 additional verified 3-colouring UNSAT PRs queued in upstream CI (`col3_batch.py`)
-  - `L-lib-26408` (directed two-walker lasso construction, `twowalk_batch.py`) and `L-lib-26700` (8-vertex directed graph no-two-walker bitmask pruning proof, `nowalk_batch.py` / `nowalk_cert_batch.py`)
-- **Complete independent formalizations archived:**
-  - `L-meta-171466` (2,081-line monotone circuit normal form + zero-propagation deletion step) and `L-meta-171467` (2,689-line iterative table lower bound `2N + t/2 <= s + 4`), both Lean 4.36.0-verified with standard axioms only.
+1. **Judge-accepted & settled on OpenGoat `pnp` hub (`og_v2/accepted/`, 16 tasks: 15 `proved`, 1 `refuted`, 1,018p):**
+   - **5 settled L3 proofs (600p):**
+     - `08e071ffe25d` (**L3 150p**, `proved`): exact matchgate path-tensor contraction on a 9-vertex graph (`pathTensor = pathScale * reducedPath`, 64-term exact external sum, zero `decide +kernel`).
+     - `ea024cf55706` (**L3 126p**, `proved`): primitive `Nat.gcd` / `Rat` partial rank-1 block rescaling (`lead-equal`, zero `decide +kernel`).
+     - `131dc51889e4` (**L3 108p**, `proved`): `AGL(2,5)` symmetry reduction and pairwise 6-arc interference (`|cols S union cols T| <= 17`).
+     - `63a5e4e62d3c` (**L3 108p**, `proved`): nilpotent strict-lower-triangular `17 x 17` matrix geometric-series inversion (`lead-equal`, zero `decide +kernel`).
+     - `b2b3db3d31e9` (**L3 108p**, `proved`): functional-graph cycle-minimum `Equiv` bijection (`lead-not-equal`, zero `decide +kernel`).
+   - **11 additional settled tasks (418p):**
+     - `a75148f5cb29` (**63p**, `refuted`): explicit `m = 1, n = 1` counterexample refuting a false cut piece.
+     - `b967679085ac` (**L2 52p**, `proved`): exact pricing upper bound (`not-gates`, zero `decide +kernel`).
+     - `df0eb2bdfb24` (38p), `f058e4075ed2` (38p), `c45391479d94` (38p), `60755696cc77` (32p), `4d456fd7cf63` (32p), `4fe43f61cdeb` (32p), `3789200aa957` (32p), `23efd3b39971` (31p), `1827e99aa179` (30p) (`colouring-template`).
+2. **Submitted & queued at hub judge (`og_v2/submitted_queued/`, 3 tasks, local `og check` PASS, 134p):**
+   - `3c04195837cc` (**L2 72p**, sparse 2-point 4-bit spectral witness, zero `decide +kernel`), `fd238e393913` (30p), `071becbdbb25` (32p). Not yet settled by hub judge at commit `8ccf3d5`.
+3. **Locally verified, rejected by hub kernel (`og_v2/local_pass_hub_kernel_rejected/`, 3 tasks, zero trust penalty):**
+   - `edebc3cb74c8` (42p), `2f12053c1d3c` (42p), `3b40d8a811de` (30p): passed local `og check` cleanly, received `rejected: kernel` at the hub judge due to large 40k-57k-node `decide +kernel` bitmask DFS calls. Archived transparently for methodological documentation.
+4. **Archived draft (`og_v2/drafts/e5a51b8cc020.lean`):** cleanly dropped Wave 2 `Stab(0,1)` orbit-reduced draft (not counted among the 149 verified proofs).
+
+### Part B — Carried-Forward v1-v5 `pequalnp.com` Archive (`proofs/` and `tools/`, 127 proofs + 12 generators, preserved byte-for-byte from v5.0.0)
+
+Pinned at `open-goat/pequalnp-proofs` commit `fe06c84df7aaed02d18a7b010fbfd1a404404f5a`:
+1. `proofs/accepted/` (**49 proofs**): upstream-accepted and merged byte-identical into `open-goat/pequalnp-proofs` `main`.
+2. `proofs/submitted_open_pr/` (**5 proofs**): leased PRs submitted and awaiting upstream CI/landing as of v5.0.0.
+3. `proofs/earmarked_zero_pr/` (**28 proofs**): earmarked verified proofs awaiting lease availability.
+4. `proofs/independent_verified/` (**45 proofs**): independently proved and kernel-verified proofs (including `L-meta-171466` and `L-meta-171467`; no duplicate PRs opened and no discovery priority claimed).
+5. `tools/` (**12 open-source certificate generators**): `censusgen.py`, `exactgen.py`, `exact_dag.cpp`, `exact_template.py`, `mono7gen.py`, `mono7_dag.py`, `mono7_solver.py`, `mono7_template.py`, `col3_batch.py`, `twowalk_batch.py`, `nowalk_batch.py`, `nowalk_cert_batch.py`.
 
 ## AI-Assistance Disclosure & Limitations
 
-- These are formal proofs of individual sub-lemmas and finite bounds within the `pequalnp.com` program; no claim of progress toward resolving P vs NP is made.
-- Directed and authorized by Alexander Richard Towell with substantial AI assistance from Claude Code (Anthropic, `claude-opus-5-5`, v1.0.0) and Antigravity (Google DeepMind, Gemini 4 Neon, v2.0.0–v5.0.0).
-- No independent human peer review is claimed; verification is via the Lean 4.36.0 kernel and the upstream `open-goat/pequalnp-proofs` automated CI checker for upstream-accepted items.
+- These are formal proofs of individual sub-lemmas, counterexamples, and finite bounds within the `pequalnp.com` / OpenGoat `pnp` program; no claim of progress toward resolving P vs NP is made.
+- Directed and authorized by Alexander Richard Towell with substantial AI assistance from Anthropic Claude (`Claude Opus 5.5`, v1.0.0 and v6.0.0) and Google DeepMind (`Gemini 4 Neon` via Antigravity, v2.0.0-v6.0.0).
+- No independent human peer review is claimed; verification is via the Lean 4.36.0 kernel, local `og check`, and the upstream `open-goat` automated judge/CI checkers for accepted items.
