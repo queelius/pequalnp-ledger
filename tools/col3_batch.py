@@ -279,7 +279,7 @@ def process_one(repo_dir, sid, archive_dir, precomputed=None):
         os.remove(fpath)
         return "check_fail"
     sub = subprocess.run(
-        ["/home/spinoza/github/research/pequalnp/ledger/tools/submit.sh", sid, repo_dir],
+        ["/home/spinoza/github/research/ledgers/pequalnp/ledger/tools/submit.sh", sid, repo_dir],
         cwd=repo_dir, env=env, text=True, capture_output=True
     )
     sub_out = sub.stdout + sub.stderr
@@ -298,7 +298,7 @@ def process_one(repo_dir, sid, archive_dir, precomputed=None):
 
 if __name__ == "__main__":
     repo_dir = sys.argv[1]
-    archive_dir = "/home/spinoza/github/research/pequalnp/ledger/proofs/submitted"
+    archive_dir = "/home/spinoza/github/research/ledgers/pequalnp/ledger/proofs/submitted"
     sids = sys.argv[2:]
     for sid in sids:
         r = process_one(repo_dir, sid, archive_dir)

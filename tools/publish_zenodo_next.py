@@ -8,8 +8,8 @@ Never prints or exposes tokens from ~/.zenodo.toml.
 import datetime, glob, hashlib, html, json, os, shutil, subprocess, sys, tomllib, urllib.error, urllib.request, zipfile
 from pathlib import Path
 
-LEDGER = Path("/home/spinoza/github/research/pequalnp/ledger")
-PROOFS_REPO = Path("/home/spinoza/github/research/pequalnp/pequalnp-proofs")
+LEDGER = Path("/home/spinoza/github/research/ledgers/pequalnp/ledger")
+PROOFS_REPO = Path("/home/spinoza/github/research/ledgers/pequalnp/pequalnp-proofs")
 RECORDS_REPO = Path("/home/spinoza/github/research-records")
 WORK = Path("/tmp/pnp-goal/vnext_build")
 

@@ -2,7 +2,7 @@
 
 This file is the shared playbook for every agent that works on the pequalnp.com attack for us
 (Claude Code, Codex, Antigravity/agy, Gemini). `CLAUDE.md`, `GEMINI.md` and `AGENTS.md` in the
-proofs clone and in `~/github/research/pequalnp/` are symlinks to this one file. Edit it here.
+proofs clone and in `~/github/research/ledgers/pequalnp/` are symlinks to this one file. Edit it here.
 
 ## Current handoff
 
@@ -10,9 +10,9 @@ Start with `notes/HANDOFF-2026-11-30.md`: state of the work, open PR, running lo
 
 ## Layout
 
-- `~/github/research/pequalnp/pequalnp-proofs/`: clone of open-goat/pequalnp-proofs
+- `~/github/research/ledgers/pequalnp/pequalnp-proofs/`: clone of open-goat/pequalnp-proofs
   (origin = fork queelius/pequalnp-proofs, upstream = open-goat). Desk tool: `tools/pnp.sh`.
-- `~/github/research/pequalnp/ledger/`: our own git repo (this file). It keeps the record of
+- `~/github/research/ledgers/pequalnp/ledger/`: our own git repo (this file). It keeps the record of
   every step, our proofs (accepted or not), notes and tools. Never keep work only in a temp dir.
 - Two agents at once: give each its own worktree, because leases live in `<root>/.pnp/` and
   `submit` creates a branch:
@@ -31,7 +31,7 @@ Start with `notes/HANDOFF-2026-11-30.md`: state of the work, open PR, running lo
    `sorry`, no `native_decide`, axioms only propext / Classical.choice / Quot.sound.
    Run `tools/pnp.sh check <step>` before submitting.
 5. Submit with credit through our wrapper, which reads `pnp-credit.env`:
-   `PNP_MODEL=<your model id> ~/github/research/pequalnp/ledger/tools/submit.sh <step>`
+   `PNP_MODEL=<your model id> ~/github/research/ledgers/pequalnp/ledger/tools/submit.sh <step>`
 6. Cannot finish? `tools/pnp.sh release <step> <reason>` (hypothesis_too_weak, missing_lemma,
    statement_seems_false, does_not_elaborate, out_of_time, other) and write the evidence to
    `ledger/notes/<step>.md`.
@@ -84,7 +84,7 @@ site shows) plus `PNP_MODEL`.
 ## Setting up a clone
 
 ```
-L=~/github/research/pequalnp/ledger
+L=~/github/research/ledgers/pequalnp/ledger
 for f in AGENTS.md CLAUDE.md GEMINI.md; do ln -sf $L/AGENTS.md <clone>/$f; done
 printf 'AGENTS.md\nCLAUDE.md\nGEMINI.md\n' >> <clone>/.git/info/exclude   # worktree: use git rev-parse --git-path info/exclude
 ```

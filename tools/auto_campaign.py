@@ -16,9 +16,9 @@ import sys
 import time
 from pathlib import Path
 
-TOOLS_DIR = Path("/home/spinoza/github/research/pequalnp/ledger/tools")
-LEDGER_DIR = Path("/home/spinoza/github/research/pequalnp/ledger")
-REPO_DIR = Path("/home/spinoza/github/research/pequalnp/pequalnp-proofs")
+TOOLS_DIR = Path("/home/spinoza/github/research/ledgers/pequalnp/ledger/tools")
+LEDGER_DIR = Path("/home/spinoza/github/research/ledgers/pequalnp/ledger")
+REPO_DIR = Path("/home/spinoza/github/research/ledgers/pequalnp/pequalnp-proofs")
 ARCHIVE_DIR = LEDGER_DIR / "proofs" / "submitted"
 LOG_PATH = Path("/tmp/pnp-goal/auto_campaign.log")
 

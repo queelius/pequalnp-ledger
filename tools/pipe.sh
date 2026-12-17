@@ -6,7 +6,7 @@
 # Log: ledger/notes/pipe.log (one line per unit).
 set -u
 CLONE=${1:?clone}; NODE=${2:-cn19}; CPUS=${3:-24}; shift 3 2>/dev/null || shift $#
-L=$HOME/github/research/pequalnp/ledger; T=$L/tools
+L=$HOME/github/research/ledgers/pequalnp/ledger; T=$L/tools
 LOG=$L/notes/pipe.log; WORK=${PIPE_WORK:-/tmp/pnp-swarm/pipe/$(basename "$CLONE")}; mkdir -p "$WORK"
 LOCKFILE="/tmp/pnp-lake.lock"
 UVPY="uv run --quiet --with python-sat python"

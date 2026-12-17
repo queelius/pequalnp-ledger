@@ -2,8 +2,8 @@
 # Draw desk units until one has a statement/value shape multi.py can solve; release the others.
 # Respects desk pause (exits 2 with "PAUSED <retry_after_s>" immediately instead of hammering /desk/next).
 # Usage: draw.sh [max_draws] [extra next args...]
-P=${PNP_CLONE:-$HOME/github/research/pequalnp/pequalnp-proofs}
-T=$HOME/github/research/pequalnp/ledger/tools
+P=${PNP_CLONE:-$HOME/github/research/ledgers/pequalnp/pequalnp-proofs}
+T=$HOME/github/research/ledgers/pequalnp/ledger/tools
 max=${1:-8}; shift || true
 cd "$P"
 for i in $(seq 1 "$max"); do
@@ -48,7 +48,7 @@ PY
   tools/pnp.sh release "$u" other >/dev/null 2>&1
   rm -f ".pnp/$u.json" "$f"
   echo "  released $u"
-  echo "- $u drawn and released other" >> "$HOME/github/research/pequalnp/ledger/notes/pending-records.txt"
+  echo "- $u drawn and released other" >> "$HOME/github/research/ledgers/pequalnp/ledger/notes/pending-records.txt"
   sleep 4
 done
 exit 1

@@ -12,7 +12,7 @@ set -euo pipefail
 
 STAGING="${1:?usage: verify_presolved.sh <staging_dir> [cpus]}"
 CPUS="${2:-24}"
-BASE="$HOME/github/research/pequalnp"
+BASE="$HOME/github/research/ledgers/pequalnp"
 PRESOLVED="$BASE/ledger/proofs/presolved"
 mkdir -p "$PRESOLVED"
 

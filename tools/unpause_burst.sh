@@ -18,7 +18,7 @@
 # - Serializes local `lake build` (`pnp.sh check`) via flock on shared lean/.lake.
 set -euo pipefail
 
-BASE="$HOME/github/research/pequalnp"
+BASE="$HOME/github/research/ledgers/pequalnp"
 LEDGER="$BASE/ledger"
 PRESOLVED="$LEDGER/proofs/presolved"
 SUBMITTED_META="$PRESOLVED/.submitted"
